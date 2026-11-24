@@ -39,5 +39,10 @@ spider <- function(
     stop("family must be gaussian")
   }
   
+  # Evaluate every singleton model
+  
   
 }
+
+
+

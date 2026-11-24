@@ -19,4 +19,17 @@ B. Smith:
 
 # Examples of AI suggestion testing
 
+*Benton* - I asked Copilot how I can test my input validation code that I wrote as I thought I had to have the full function written to run it. Copilot gave a chunk of code to test each validation. To test my rule for p_max (`if(ncol(X) > p_max)`), it provided the following code: 
+``` {r, results = 'hide'}
+
+spider(
+  y = 1:5,
+  X = matrix(1:20, nrow = 5),
+  p_max = 10,
+  q = 0.5
+)
+
+```
+
+When I ran it didn't produce my `stop()` message. This is because `X` was set to a 5x4 matrix while `p_max` was set to 10. Obviously 10 is larger than 5, so of course my `stop()` message didn't run. I instead checked that stop message by changing `p_max` to 1, which worked. 
 
