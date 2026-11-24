@@ -26,8 +26,8 @@ spider <- function(
   if (p_max < 1) {
     stop("p_max must be at least 1")
   }
-  if(ncol(X) > p_max){
-    stop("p_max is not set to the largest value")
+  if(p_max > ncol(X)){
+    stop("p_max is larger than the amount of predictors")
   }
   if(q <= 0 || q >= 1){
     stop("q does not fall between 0 and 1")
@@ -44,10 +44,49 @@ spider <- function(
   group <- vector("list", length = p_max)
   criteria <- vector("list", length = p_max)
   selected_group <- vector("list", length = p_max)
+  threshold <- numeric(length = p_max)
   
+  # Dimension 1 
+  
+  p <- ncol(X)
+  group[[1]] <- matrix(1:p, ncol = 1)
+  criteria[[1]] <- numeric(p)
+  
+  for (j in 1:p) {
+    
+    model <- lm(y ~ X[, j])
+    
+    criteria[[1]][j] <- eval_func(model)
+    
+  }
+  
+  threshold[1] <- quantile(criteria[[1]],probs = q,type = quantile_type) #quantile type 7 is the default, our function sets the default to 1
+  selected_group[[1]] <- which(criteria[[1]] <= threshold[1])
+  id_screening <- group[[1]][selected_group[[1]], 1]
+ 
+  # Dimensions 2 - p_max
+  
+  for(d in 2:p_max){
+    
+    parents <- group[[d - 1]][selected_group[[d - 1]], ,drop=FALSE]
+    children <- list()
+    
+  for(i in 1:nrow(parents)){
+    
+    parent <- parents[i, ]
+    addable <- setdiff(id_screening,parent) #[@gfg_vector_difference]
+    
+  for(j in addable){
+    
+    child <- c(parent, j)
+    
+  }  
+    
+  }
   
   
 }
+
 
 
 
