@@ -17,4 +17,6 @@ K. Lopez:
 
 B. Smith:
 
+# Examples of AI suggestion testing
+
 
