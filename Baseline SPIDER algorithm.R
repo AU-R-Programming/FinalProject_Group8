@@ -39,7 +39,12 @@ spider <- function(
     stop("family must be gaussian")
   }
   
-  # Evaluate every singleton model
+  # preallocating group, criteria, and selected_group [@so_preallocate_list]
+  
+  group <- vector("list", length = p_max)
+  criteria <- vector("list", length = p_max)
+  selected_group <- vector("list", length = p_max)
+  
   
   
 }

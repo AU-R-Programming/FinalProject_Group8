@@ -19,8 +19,10 @@ B. Smith:
 
 # Examples of AI suggestion testing
 
+## Example 1 - Validation Checks
 *Benton* - I asked Copilot how I can test my input validation code that I wrote as I thought I had to have the full function written to run it. Copilot gave a chunk of code to test each validation. To test my rule for p_max (`if(ncol(X) > p_max)`), it provided the following code: 
-``` {r, results = 'hide'}
+
+``` {r, eval = FALSE}
 
 spider(
   y = 1:5,
@@ -33,3 +35,13 @@ spider(
 
 When I ran it didn't produce my `stop()` message. This is because `X` was set to a 5x4 matrix while `p_max` was set to 10. Obviously 10 is larger than 5, so of course my `stop()` message didn't run. I instead checked that stop message by changing `p_max` to 1, which worked. 
 
+## Example 2 - Looping too early
+*Benton* - As I write the SPIDER Algorithm, I am trying to follow the Pseudocode found in the SPIDER_Algortithm_Specification PDF found in the course Canvas page. I needed a little help getting started in the **Dimension 1** section and asked for the first line of code as a jumping off point. Copilot provided the following: 
+
+``` {r, eval = FALSE}
+
+for (j in 1:ncol(X))
+
+```
+
+The Pseudocode wants you to loop for dimensions 2 through `p_max`, therefore this suggestion is not useful to the flow of the SPIDER algortihm. 
