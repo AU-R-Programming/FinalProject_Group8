@@ -67,7 +67,7 @@ spider <- function(
   threshold[1] <- quantile(criteria[[1]],probs = q,type = quantile_type) #quantile type 7 is the default, our function sets the default to 1
   selected_group[[1]] <- which(criteria[[1]] <= threshold[1])
   id_screening <- group[[1]][selected_group[[1]], 1]
- 
+
   # Dimensions 2 - p_max
   
   for(d in 2:p_max){
