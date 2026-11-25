@@ -47,3 +47,6 @@ for (j in 1:ncol(X))
 ```
 
 The Pseudocode wants you to loop for dimensions 2 through `p_max`, therefore this suggestion is not useful to the flow of the SPIDER algortihm. 
+
+## Example 3 - sort() vs order()
+*Benton* - The pseudocode asked to sort each `child` row. After getting my attempt for that section ready, Copilot suggested to use `sort(child)`. This would of course work, but since we are using a lot of loops for an unknown amount of iterations, I think it would be better to use `order`, which is what I did `child <- child[order(child)]`. 

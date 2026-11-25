@@ -45,6 +45,11 @@ spider <- function(
   criteria <- vector("list", length = p_max)
   selected_group <- vector("list", length = p_max)
   threshold <- numeric(length = p_max)
+ 
+   #preallocating messages for the returned results
+  stopping_reason <- "reached_p_max"
+  completed_depth <- 1
+  warnings <- character(0)
   
   # Dimension 1 
   
@@ -55,7 +60,6 @@ spider <- function(
   for (j in 1:p) {
     
     model <- lm(y ~ X[, j])
-    
     criteria[[1]][j] <- eval_func(model)
     
   }
@@ -68,25 +72,105 @@ spider <- function(
   
   for(d in 2:p_max){
     
-    parents <- group[[d - 1]][selected_group[[d - 1]], ,drop=FALSE]
-    children <- list()
-    
-  for(i in 1:nrow(parents)){
-    
-    parent <- parents[i, ]
-    addable <- setdiff(id_screening,parent) #[@gfg_vector_difference]
-    
-  for(j in addable){
-    
-    child <- c(parent, j)
-    
-  }  
+      parents <- group[[d - 1]][selected_group[[d - 1]], ,drop=FALSE]
+      if (nrow(parents) == 0) {
+        
+        stopping_reason <- "no retained parents"
+        break
+        
+      }
+      children <- list()
+      
+    for(i in 1:nrow(parents)){
+      
+      parent <- parents[i, ]
+      addable <- setdiff(id_screening,parent) #[@gfg_vector_difference]
+      
+      for(j in addable){
+      
+      child <- c(parent, j)
+      child <- child[order(child)]
+      children[[length(children) + 1]] <- child
+    }  
+      
+    }
+      
+      if (length(children) == 0) {
+        stopping_reason <- "No child rows exist"
+        break
+      }
+      
+    children <- do.call(rbind, children) #[@gfg_list_to_matrix]
+    children <- unique(children) #[@datanovia_remove_duplicates_r]
+ 
+   
+ 
+  if (!is.null(m) && nrow(children) > m){
+    warnings <- c(
+      warnings,
+      "Number of candidate models exceeded m and was randomly reduced."
+    )
+    set.seed(seed)
+    sampled_rows <- sample(1:nrow(children), size = m, replace = FALSE)
+    children <- children[sampled_rows, , drop = FALSE]
+  }
+  
+  group[[d]] <- children
+  
+  criteria[[d]] <- numeric(nrow(group[[d]]))
+  
+  for (r in seq_len(nrow(group[[d]]))) {
+  
+    predictors <- group[[d]][r, ]
+    model <- lm(y ~ X[, predictors])
+    criteria[[d]][r] <- eval_func(model)
     
   }
   
+  finite_scores <- criteria[[d]][is.finite(criteria[[d]])] #[@r_is_finite]
   
+  if (length(finite_scores) == 0) {
+    stopping_reason <- "No finite scores."
+    break
+  }
+    
+  threshold[d] <- quantile(finite_scores,probs = q,type = quantile_type)
+  selected_group[[d]] <- which(criteria[[d]] <= threshold[d])
+  
+  if (length(selected_group[[d]]) == 0) {
+    stopping_reason <- "No models were retained."
+    break
+  }
+  completed_depth <- d
+  }
+  
+  settings = list(
+    p_max = p_max,
+    q = q,
+    m = m,
+    family = family
+  )
+  
+  reproducibility  <- list(seed = seed,
+                          quantile_type = quantile_type)
+  
+  meta = list(settings = settings,
+              completed_depth = completed_depth,
+              stopping_reason = stopping_reason, 
+              warnings = warnings, 
+              reproducibility  = reproducibility 
+              )
+
+  results <- list(
+    group = group, 
+    criteria = criteria, 
+    selected_group = selected_group, 
+    id_screening = id_screening, 
+    thresholds = threshold, 
+    meta = meta
+  )
+  
+  class(results) <- "spider"
+  return(results)
 }
-
-
-
 
