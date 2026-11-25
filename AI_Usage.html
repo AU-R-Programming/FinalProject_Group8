@@ -11,7 +11,7 @@
 
 <meta name="author" content="Bria Smith, Kenneth Lopez, Mackenzie Benton" />
 
-<meta name="date" content="2026-11-24" />
+<meta name="date" content="2026-11-25" />
 
 <title>AI_Usage</title>
 
@@ -352,7 +352,7 @@ display: none;
 
 <h1 class="title toc-ignore">AI_Usage</h1>
 <h4 class="author">Bria Smith, Kenneth Lopez, Mackenzie Benton</h4>
-<h4 class="date">2026-11-24</h4>
+<h4 class="date">2026-11-25</h4>
 
 </div>
 
@@ -383,6 +383,12 @@ because <code>X</code> was set to a 5x4 matrix while <code>p_max</code>
 was set to 10. Obviously 10 is larger than 5, so of course my
 <code>stop()</code> message didn’t run. I instead checked that stop
 message by changing <code>p_max</code> to 1, which worked.</p>
+<p><em>Update</em> - Actually, I was wrong in my original
+<code>if</code> statement, which is why Copilot’s generated test did not
+produce the stop message. This was discovered by Copilot when I asked it
+to check my work so far. My corrected <code>if</code> statement
+<code>if (p_max &gt; ncol(X))</code> now checks to make sure that p_max
+isn’t greater than the amount of predictors in the model.</p>
 </div>
 <div id="example-2---looping-too-early" class="section level2">
 <h2>Example 2 - Looping too early</h2>
@@ -392,6 +398,18 @@ found in the course Canvas page. I needed a little help getting started
 in the <strong>Dimension 1</strong> section and asked for the first line
 of code as a jumping off point. Copilot provided the following:</p>
 <pre class="r"><code>for (j in 1:ncol(X))</code></pre>
+<p>The Pseudocode wants you to loop for dimensions 2 through
+<code>p_max</code>, therefore this suggestion is not useful to the flow
+of the SPIDER algortihm.</p>
+</div>
+<div id="example-3---sort-vs-order" class="section level2">
+<h2>Example 3 - sort() vs order()</h2>
+<p><em>Benton</em> - The pseudocode asked to sort each
+<code>child</code> row. After getting my attempt for that section ready,
+Copilot suggested to use <code>sort(child)</code>. This would of course
+work, but since we are using a lot of loops for an unknown amount of
+iterations, I think it would be better to use <code>order</code>, which
+is what I did <code>child &lt;- child[order(child)]</code>.</p>
 </div>
 </div>
 
