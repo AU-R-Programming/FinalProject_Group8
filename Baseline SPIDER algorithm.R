@@ -144,6 +144,7 @@ spider <- function(
   completed_depth <- d
   }
   
+  # 4.2 Return Components 
   settings = list(
     p_max = p_max,
     q = q,
