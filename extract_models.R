@@ -1,3 +1,4 @@
+#had Copilot give me the skeleton function, I filled in model_key, selected, and predictor_set
 extract_models <- function(x){
   
   models <- list()
@@ -22,8 +23,8 @@ extract_models <- function(x){
       
       models[[length(models) + 1]] <- data.frame(
         dimension = d,
-        predictor_set = paste0("{", paste(predictors, collapse = ","), "}"),
-        criterion = criteria_d[r],
+        predictor_set = paste0("{", paste(paste0("X", predictors), collapse = ", "),"}"),
+        criterion = round(criteria_d[r], digits = 2),
         selected = selected,
         model_key = model_key,
         stringsAsFactors = FALSE
@@ -36,5 +37,5 @@ extract_models <- function(x){
   return(output)
 }
 
-extract_models(result)
+
 
