@@ -84,7 +84,6 @@ Preallocating place holders for values in a loop helps not only the function to 
 
 ## Dimension 1 (pseudocode)
 
-
 ```{r, eval=FALSE}
   
   p <- ncol(X)

@@ -11,7 +11,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 # AI Chat Links 
 
-M. Benton: 
+M. Benton: [Gemini](https://share.gemini.google/G3j04TlZPYJu)
 
 K. Lopez:
 
