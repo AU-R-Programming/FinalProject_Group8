@@ -124,7 +124,6 @@ spider <- function(
     predictors <- group[[d]][r, ]
     model <- lm(y ~ X[, predictors])
     criteria[[d]][r] <- eval_func(model)
-    
   }
   
   finite_scores <- criteria[[d]][is.finite(criteria[[d]])] #[@r_is_finite]
