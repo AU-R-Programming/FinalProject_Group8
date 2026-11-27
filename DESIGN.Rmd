@@ -11,7 +11,9 @@ knitr::opts_chunk$set(echo = TRUE)
 
 # Main SPIDER algorithm function 
 
+## Function Interface
 
+Given function interface from the project assignment. 
 ```{r, eval=FALSE}
 spider <- function(
    y,
@@ -28,9 +30,10 @@ spider <- function(
 ```
 
 
+## Validate Inputs 
 
+This section is validating each input that the user provides. This algorithm has lots of moving parts, so each input should be checked to make sure the user is starting correctly. `stop()` was chosen instead of `warning()` because we felt that was important that the user can quickly check issues before other things could go wrong later on. The SPIDER_Algortihm_Specifications PDF provided a useful table that explained what each input meant and what its required rule was. This chunk of code checks those rules. 
 ```{r, eval=FALSE}
-  #Validate inputs
   
   if(!is.numeric(y)){
     stop("y is not numeric")
@@ -61,6 +64,9 @@ spider <- function(
   }
 ```  
   
+## Pre-allocating 
+
+Preallocating place holders for values in a loop helps not only the function to stay organized, but it also helps the function run faster when called and takes up less memory [@uva_preallocate_loops]. The SPIDER_Algortihm_Specifications PDF also provided a table that outlined the returned objects types that we were then able to preallocate [@so_preallocate_list]. We also preallocated the items in meta, not only for good optimization practices, but also in case no warning messages came up or the run only went through once. There would still be items in meta that the user could see on return. 
 ```{r, eval=FALSE}  
   # preallocating group, criteria, and selected_group [@so_preallocate_list]
   
@@ -75,8 +81,11 @@ spider <- function(
   warnings <- character(0)
 ```
 
+
+## Dimension 1 (pseudocode)
+
+
 ```{r, eval=FALSE}
-  # Dimension 1 
   
   p <- ncol(X)
   group[[1]] <- matrix(1:p, ncol = 1)
