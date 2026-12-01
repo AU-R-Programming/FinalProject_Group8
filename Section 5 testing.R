@@ -95,7 +95,6 @@ for(d in seq_along(result$group)){
   
 }
 
-
 # every dimension-(d) model has a retained dimension-(d-1) parent;
 
 
