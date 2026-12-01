@@ -110,6 +110,7 @@ if (!identical(result1,result2)){
 
 # different seeds affect only steps at which random sampling is required;
 
+#wrong below
 result3 <- spider(..., seed = 123)
 result4 <- spider(..., seed = 456)
 
