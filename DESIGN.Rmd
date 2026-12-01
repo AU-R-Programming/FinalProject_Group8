@@ -215,3 +215,79 @@ Preallocating place holders for values in a loop helps not only the function to 
 ```
 
 
+## Section 5
+```{r}
+# 1. Reproducibility and dimensions
+set.seed(42)
+n <- 300 # number of observations
+rho <- 0.90  # Within-block pairwise correlation
+
+# 2. Independent latent factors (true underlying signals)
+Z <- matrix(rnorm(n * 3), nrow = n, ncol = 3)
+colnames(Z) <- c("Z1", "Z2", "Z3")
+
+make_correlated_block <- function(latent_factor, size, rho) {
+  noise <- matrix(rnorm(length(latent_factor) * size), ncol = size)
+  sqrt(rho) * latent_factor + sqrt(1 - rho) * noise
+}
+
+# 3. Correlated predictor blocks 
+block_1 <- make_correlated_block(Z[, "Z1"], size = 4, rho = rho)  # B1_X1 - B1_X4
+block_2 <- make_correlated_block(Z[, "Z2"], size = 4, rho = rho)  # B2_X5 - B2_X8
+block_3 <- make_correlated_block(Z[, "Z3"], size = 3, rho = rho)  # B3_X9 - B3_X11
+
+# 4. Pure noise predictors 
+noise_block <- matrix(rnorm(n * 4), nrow = n, ncol = 4)          # Noise_X12 - Noise_X15
+
+# Combine into data frame
+X <- cbind(block_1, block_2, block_3, noise_block)
+colnames(X) <- c(
+  paste0("B1_X", 1:4),
+  paste0("B2_X", 5:8),
+  paste0("B3_X", 9:11),
+  paste0("Noise_X", 12:15)
+)
+df <- as.data.frame(X)
+
+# 5. Response driven strictly by the latent factors
+df$Y <- 3.0 * Z[, "Z1"] - 2.5 * Z[, "Z2"] + 2.0 * Z[, "Z3"] + rnorm(n, mean = 0, sd = 1.5)
+
+# 6. Verification: Compare distinct, non-overlapping predictor subsets
+oracle_fit <- lm(Y ~ Z[, "Z1"] + Z[, "Z2"] + Z[, "Z3"], data = df)
+
+candidate_formulas <- list(
+  "Subset A (First of each block)" = Y ~ B1_X1 + B2_X5 + B3_X9,
+  "Subset B (Last of each block)"  = Y ~ B1_X4 + B2_X8 + B3_X11,
+  "Subset C (Mixed + 2 Noise)"     = Y ~ B1_X2 + B2_X7 + B3_X10 + Noise_X12 + Noise_X15,
+  "Subset D (Missing Block 3)"     = Y ~ B1_X1 + B2_X5 + Noise_X13
+)
+
+results <- data.frame(
+  Model = c("Oracle (Latent Z1, Z2, Z3)", names(candidate_formulas)),
+  R_Squared = numeric(length(candidate_formulas) + 1),
+  Adj_R_Squared = numeric(length(candidate_formulas) + 1),
+  AIC = numeric(length(candidate_formulas) + 1),
+  stringsAsFactors = FALSE
+)
+
+results[1, 2:4] <- c(
+  summary(oracle_fit)$r.squared,
+  summary(oracle_fit)$adj.r.squared,
+  AIC(oracle_fit)
+)
+
+fitted_preds <- matrix(NA, nrow = n, ncol = length(candidate_formulas))
+colnames(fitted_preds) <- names(candidate_formulas)
+
+for (i in seq_along(candidate_formulas)) {
+  fit <- lm(candidate_formulas[[i]], data = df)
+  s <- summary(fit)
+  results[i + 1, 2:4] <- c(s$r.squared, s$adj.r.squared, AIC(fit))
+  fitted_preds[, i] <- fitted(fit)
+}
+
+print(results, digits = 4, row.names = FALSE)
+
+# Pairwise correlations among fitted predictions across disjoint subsets
+print(round(cor(fitted_preds[, 1:3]), 4))
+```
