@@ -1,6 +1,3 @@
-install.packages("testthat")
-library(testthat)
-
 #Checking:
 
 # group[[d]] has exactly d columns;
@@ -71,7 +68,6 @@ for(d in seq_along(result$group)){
 }
 
 # selected_group[[d]] contains valid row indices;
-For each dimension: largest selected index should be ≤ nrow(group[[d]]) and smallest should be ≥ 1.
 
 for(d in seq_along(result$group)){
   
@@ -85,26 +81,41 @@ for(d in seq_along(result$group)){
   
 }
 
-
 # selected scores satisfy the recorded threshold;
-For each dimension:
+
+for(d in seq_along(result$group)){
   
-  Plain Text
-criteria[selected_group]
+  if(is.null(result$group[[d]])){
+    next
+  }
+  
+  if (any(result$criteria[[d]][result$selected_group[[d]]] > result$thresholds[[d]])) {
+    stop("The selected scores do not satisfy the recorded threshold.")
+  }
+  
+}
 
-should all be
-
-Plain Text
-<= threshold
 
 # every dimension-(d) model has a retained dimension-(d-1) parent;
 
 
-# identical seeds reproduce the same evaluated subsets;
+# identical seeds reproduce the same evaluated subsets; [@R-identical]
 
+result1 <- spider(..., seed = 123)
+result2 <- spider(..., seed = 123)
+
+if (!identical(result1,result2)){
+  stop("Identical seeds do not reproduce")
+}
 
 # different seeds affect only steps at which random sampling is required;
 
+result3 <- spider(..., seed = 123)
+result4 <- spider(..., seed = 456)
+
+if (identical(result3,result4) | result$m != null){
+  stop("The set seed has more influence.")
+}
 
 # the function handles a single candidate row without dropping matrix dimensions;
 
