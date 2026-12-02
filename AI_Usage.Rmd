@@ -52,3 +52,33 @@ The Pseudocode wants you to loop for dimensions 2 through `p_max`, therefore thi
 
 ## Example 3 - sort() vs order()
 *Benton* - The pseudocode asked to sort each `child` row. After getting my attempt for that section ready, Copilot suggested to use `sort(child)`. This would of course work, but since we are using a lot of loops for an unknown amount of iterations, I think it would be better to use `order`, which is what I did `child <- child[order(child)]`. 
+
+## Example 4 - Verifying the function works
+*Benton* - While trying to test #8 and #9 in section 5, I struggled to work through the shell that Copilot provided and ended up getting a lot of help writing that code. When I began testing it there were a couple issues. First, Copilot provided the test objects which had `...` as placeholders. I thought that made sense as `...` is how we set arguments in the function. But after a couple of errors, I realized that `...` is only used while building the function so that the user can input their own arguments. After fixing my testing objects I was getting errors that "should have" passed (see below). 
+
+```{r error=TRUE}
+result3 <- spider(
+  y = y,
+  X = X,
+  p_max = 3,
+  q = 0.5,
+  seed = 123,
+  m = NULL
+)
+
+result4 <- spider(
+  y = y,
+  X = X,
+  p_max = 3,
+  q = 0.5,
+  seed = 456,
+  m = NULL
+)
+
+if (!identical(result3, result4)) {
+  stop("Changing the seed changed results when no random sampling occurred.")
+} else {
+  print("Pass")
+}
+```
+The purpose of this test was to double check that different seeds do not impact the default portions of the SPIDER algorithm when no random sampling occurs. Since in both `result3` and `result4` `m = NULL`, no random sampling is occurring, therefore we want this test to pass because both testing objects should produce the same models even with different seeds. However, this provided code `!identical(result3, result4)` was showing us the `stop()` message. This is because that line is checking that every single part of those testing objects are identical, which will not be the case because the seeds are different. This was fixed by checking for specific results (group, criteria, and selected_group) within the function. 

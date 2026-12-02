@@ -1,0 +1,35 @@
+---
+title: "Vignette Title"
+author: "Vignette Author"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vignette Title}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+# Bug Reporting 
+
+While trying to test if the criterion values were following the retention rule in section 5, a bug in the SPIDER function was discovered while trying to create a testing object. The following error message occurred after attempting to create my testing object:
+
+```text
+> spider(
++   y = y,
++   X = X,
++   p_max = 1,
++   q = 0.5,
++   seed = 123,
++   m = NULL
++ )
+Error in group[[d - 1]] :
+  attempt to select less than one element in get1index <real>
+```
+
