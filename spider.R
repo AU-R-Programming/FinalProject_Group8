@@ -46,7 +46,7 @@ spider <- function(
   selected_group <- vector("list", length = p_max)
   threshold <- numeric(length = p_max)
  
-   #preallocating messages for the returned results
+  #preallocating messages for the returned results
   stopping_reason <- "reached_p_max"
   completed_depth <- 1
   warnings <- character(0)

@@ -11,6 +11,8 @@ knitr::opts_chunk$set(echo = TRUE)
 
 # AI Chat Links 
 
+The authors would like to acknowledge the use of Copilot, a language model developed by [Generative AI Tool Provider], in the preparation of this assignment. The [Generative AI Tool Name] was used in the following way(s) in this assignment [e.g., brainstorming, grammatical correction, citation, which portion of the assignment].”
+
 M. Benton: [Gemini](https://share.gemini.google/G3j04TlZPYJu)
 
 K. Lopez:
