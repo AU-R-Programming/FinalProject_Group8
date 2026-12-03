@@ -215,7 +215,7 @@ Preallocating place holders for values in a loop helps not only the function to 
 ```
 
 
-## Section 5
+## Section 5 
 ```{r}
 # 1. Reproducibility and dimensions
 set.seed(42)
