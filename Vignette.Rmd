@@ -1,6 +1,6 @@
 ---
 title: "Vignette Title"
-author: "Vignette Author"
+author: "Bria Smith, Kenneth Lopez, Mackenzie Benton"
 date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >

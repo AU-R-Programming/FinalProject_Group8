@@ -3,6 +3,7 @@ title: "DESIGN"
 author: "Bria Smith, Kenneth Lopez, Mackenzie Benton"
 date: "`r Sys.Date()`"
 output: html_document
+bibliography: references.bib
 ---
 
 ```{r setup, include=FALSE}
@@ -68,7 +69,7 @@ This section is validating each input that the user provides. This algorithm has
 
 Preallocating place holders for values in a loop helps not only the function to stay organized, but it also helps the function run faster when called and takes up less memory [@uva_preallocate_loops]. The SPIDER_Algortihm_Specifications PDF also provided a table that outlined the returned objects types that we were then able to preallocate [@so_preallocate_list]. We also preallocated the items in meta, not only for good optimization practices, but also in case no warning messages came up or the run only went through once. There would still be items in meta that the user could see on return. 
 
-```{r, echo=TRUE}
+```{r, echo=FALSE}
 
 knitr::kable(
   data.frame(
@@ -226,7 +227,7 @@ children <- list()
 ```
 
 
-## Section 5 
+## Section 6 
 The code to create a repoducable gaussian is as follows:
 ```{r}
 library(ggplot2)
@@ -390,3 +391,5 @@ knitr::kable(
   row.names = FALSE
 )
 ```
+
+# References

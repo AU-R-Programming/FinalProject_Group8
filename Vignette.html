@@ -12,7 +12,7 @@
 
 <meta name="author" content="Vignette Author" />
 
-<meta name="date" content="2026-12-02" />
+<meta name="date" content="2026-12-03" />
 
 <title>Vignette Title</title>
 
@@ -239,7 +239,7 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 <h1 class="title toc-ignore">Vignette Title</h1>
 <h4 class="author">Vignette Author</h4>
-<h4 class="date">2026-12-02</h4>
+<h4 class="date">2026-12-03</h4>
 
 
 
@@ -248,8 +248,33 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <p>While trying to test if the criterion values were following the
 retention rule in section 5, a bug in the SPIDER function was discovered
 while trying to create a testing object. The following error message
-occurred after attempting to create my testing object:
-<code>text      tied_result &lt;- spider(     +     y = y,     +     X = X,     +     p_max = 1,     +     q = 0.5,     +     seed = 123,     +     m = NULL     +   )   Error in group[[d - 1]] :     attempt to select less than one element in get1index &lt;real&gt;</code></p>
+occurred after attempting to create my testing object:</p>
+<pre class="text"><code>&gt; tied_result &lt;- spider(
++   y = y,
++   X = X,
++   p_max = 1,
++   q = 0.5,
++   seed = 123,
++   m = NULL
++ )
+Error in group[[d - 1]] :
+  attempt to select less than one element in get1index &lt;real&gt;</code></pre>
+<p>When <code>p_max = 1</code>, the SPIDER algorithm should only loop
+through the “Dimension 1” part of the code since there is only one
+dimension for it to look at. When setting the <code>p_max</code> in
+<code>tied_result</code> equal to 1, we revealed that the SPIDER
+algorithm was not stopping in Dimension 1, but was instead moving on to
+the “Dimensions 2 - p_max”. It was going into this for loop because the
+conditions are set to <code>for(d in 2:p_max)</code>, which R reads in
+<code>tied_result</code> as <code>2:1</code>. This condition works, so R
+goes through this loop. An indexing error occurs when the loop hits
+<code>group[[d - 1]]</code> when <code>d = 1</code>. This part of the
+algorithm is checking the previous dimensions. If
+<code>group[[0]]</code>, then there is no previous dimension to check,
+therefore, we see the error above.</p>
+<p>Fixed it by putting the entire “Dimensions 2 - p_max” in an
+<code>if</code> statement that checks if p_max is greater than or equal
+to 2.</p>
 </div>
 
 
