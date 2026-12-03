@@ -1,3 +1,24 @@
+#' Summarize a Spider Object Across Dimensions
+#'
+#' Prints metadata (reproducibility settings, completed depth, stopping reason,
+#' and warnings) along with a dimension-by-dimension summary showing evaluated
+#' and retained model counts, retention thresholds, and the best-scoring model
+#' and criterion value in each populated dimension.
+#'
+#' @param object An object of class `"spider"` returned by [spider()].
+#' @param ... Additional arguments passed to or from other summary methods
+#'   (currently unused).
+#'
+#' @return Invisibly returns `object`.
+#'
+#' @examples
+#' set.seed(42)
+#' X <- matrix(rnorm(60 * 4), nrow = 60, ncol = 4)
+#' y <- 2 * X[, 1] - X[, 2] + rnorm(60)
+#' fit <- spider(y = y, X = X, p_max = 2, q = 0.5)
+#' summary(fit)
+#'
+#' @export
 summary.spider <- function(object, ...) {
   
   cat("\n")
