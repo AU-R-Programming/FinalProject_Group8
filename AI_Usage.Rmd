@@ -120,36 +120,48 @@ To create `tied_results`, I just copied another set of test parameters from earl
 
 # Verifying the Rashomon Variant Code works and Bug Identification
 *Smith* - For the majority of the Rashomon Variant code, it required me to have an understanding of the base algorithm and I was able to use it as a skeleton for the variant code. To complete this code, however, I used Claude to create shell codes to ensure the major sections of the code were correct. To verify that the entirety of the Rashomon Spider Variant function and code worked, I used Claude to create simulated data that I could use to test the functions. The code is as follows:
-```{r, eval=FALSE}
+```{r}
+# ---- data ----
 set.seed(2026)
-
 n <- 80
 
-# two latent signals
 z1 <- rnorm(n)
 z2 <- rnorm(n)
 
-# block 1: three strongly correlated copies of z1
-x1 <- z1 + rnorm(n, sd = 0.2)
-x2 <- z1 + rnorm(n, sd = 0.2)
-x3 <- z1 + rnorm(n, sd = 0.2)
+X <- cbind(
+  x1 = z1 + rnorm(n, sd = 0.2),
+  x2 = z1 + rnorm(n, sd = 0.2),
+  x3 = z1 + rnorm(n, sd = 0.2),
+  x4 = z2 + rnorm(n, sd = 0.2),
+  x5 = z2 + rnorm(n, sd = 0.2),
+  x6 = rnorm(n),
+  x7 = rnorm(n)
+)
+y <- 2 * z1 + 1.5 * z2 + rnorm(n)
 
-# block 2: two strongly correlated copies of z2
-x4 <- z2 + rnorm(n, sd = 0.2)
-x5 <- z2 + rnorm(n, sd = 0.2)
+# ---- search settings ----
+p_max         <- 4                 # maximum model size (must be <= ncol(X))
+q             <- 0.5               # screening / quantile probability
+m             <- 50                # candidate cap (NULL = no cap)
+seed          <- 206               # used when the cap forces sampling
+quantile_type <- 1                 # matches your function's default
+delta         <- rep(2, p_max)     # search-time tolerance, one per dimension
 
-# noise predictors
-x6 <- rnorm(n)
-x7 <- rnorm(n)
+# ---- post-search filter setting ----
+global_delta  <- 2                 # final Delta-AIC tolerance (a separate choice)
 
-X <- cbind(x1, x2, x3, x4, x5, x6, x7)
-colnames(X) <- paste0("x", 1:7)
+# ---- run ----
+fit <- spider_rashomon(
+  y = y, X = X,
+  p_max = p_max, q = q, m = m,
+  seed = seed, delta = delta,
+  quantile_type = quantile_type
+)
 
-# response driven by the latent signals
-y <- 2 * z1 + 1.5 * z2 + rnorm(n, sd = 1)
+rs <- rashomon_set(fit, delta = global_delta)
 
-
-fit <- rashomon_variant(y = y, X = X, p_max = 4, q = 0.5, m = 50, delta = rep(2, 4))
+fit
+rs
 ```
-However, when running the fit line, I received two errors for specific lines of code. The first was error was in the following line of code:
+The purpose of this was to ensure the `spider_rashomon` and `rashomon_set` functions worked as intended without generating errors. The code ran successfully and produced the expected output.
 
