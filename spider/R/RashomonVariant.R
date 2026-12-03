@@ -1,3 +1,63 @@
+#' Fit a Screened Subset Search with Tolerance Cutoffs (Rashomon Variant)
+#'
+#' Evaluates candidate linear regression models across dimensions `1` through
+#' `p_max` using a quantile-screened predictor pool from dimension 1, while
+#' retaining candidate models within a dimension-specific tolerance cutoff
+#' (`tol_cutoff`) in addition to recording quantile thresholds.
+#'
+#' @param y A numeric response vector of length `nrow(X)`.
+#' @param X A numeric predictor matrix with rows matching `length(y)`.
+#' @param p_max A single integer/numeric value giving the maximum model
+#'   dimension (number of predictors) to evaluate; must be between `1` and
+#'   `ncol(X)`.
+#' @param q A numeric quantile probability strictly between `0` and `1` used to
+#'   screen predictors at dimension 1 (`criteria[[1]] <= threshold[1]`) and
+#'   record dimension quantile thresholds.
+#' @param m Optional positive integer/numeric cap on the number of candidate
+#'   models evaluated at dimensions `>= 2`. If more candidates are generated,
+#'   a random sample of size `m` is drawn using `seed`. `NULL` (default) imposes
+#'   no cap.
+#' @param family Character string specifying the model family. Currently only
+#'   `"gaussian"` is supported.
+#' @param eval_func A function applied to each fitted `lm` model to compute its
+#'   selection score (lower values are treated as better). Defaults to
+#'   [stats::AIC()].
+#' @param seed Integer seed passed to [base::set.seed()] when subsampling
+#'   candidate models to size `m`.
+#' @param delta Numeric vector of length `p_max` specifying non-negative
+#'   tolerance offsets by dimension. Defaults to `rep(2, p_max)`.
+#' @param quantile_type Integer passed to the `type` argument of
+#'   [stats::quantile()] when computing dimension thresholds. Defaults to `1`.
+#'
+#' @return An object of S3 class `c("spider", "spider_rashomon")`, which is a
+#'   list containing:
+#' \describe{
+#'   \item{group}{A list of length `p_max` where element `d` is a matrix of
+#'     predictor column indices for candidate models at dimension `d`.}
+#'   \item{criteria}{A list of length `p_max` containing numeric criterion
+#'     scores for each candidate model in `group[[d]]`.}
+#'   \item{selected_group}{A list of length `p_max` containing row indices of
+#'     `group[[d]]` retained under the dimension tolerance cutoff.}
+#'   \item{id_screening}{Integer vector of predictor column indices selected at
+#'     dimension 1 used to expand candidate subsets in higher dimensions.}
+#'   \item{thresholds}{Numeric vector of quantile cutoffs across completed
+#'     dimensions.}
+#'   \item{tol_cutoff}{Numeric vector of tolerance cutoffs across completed
+#'     dimensions.}
+#'   \item{meta}{A list recording `settings`, `completed_depth`,
+#'     `stopping_reason`, `warnings`, and `reproducibility` (`seed` and
+#'     `quantile_type`).}
+#' }
+#'
+#' @examples
+#' set.seed(42)
+#' X <- matrix(rnorm(60 * 5), nrow = 60, ncol = 5)
+#' y <- 2 * X[, 1] - 1.5 * X[, 2] + rnorm(60)
+#' fit_r <- spider_rashomon(y = y, X = X, p_max = 3, q = 0.5)
+#' print(fit_r)
+#'
+#' @importFrom stats AIC lm quantile
+#' @export
 spider_rashomon <- function(
     y,
     X,
@@ -198,6 +258,35 @@ spider_rashomon <- function(
 
 # Validating the inputs and creating the function to filter global final AIC
 
+#' Filter Retained Models into a Global Rashomon Set
+#'
+#' Pools retained models across completed dimensions of a `"spider"` object and
+#' returns those with finite criterion scores within `delta` of the global
+#' minimum criterion value.
+#'
+#' @param object An object inheriting from class `"spider"` (such as output from
+#'   [spider()] or [spider_rashomon()]).
+#' @param delta A single non-negative finite numeric tolerance value defining the
+#'   maximum allowed criterion gap above the global minimum.
+#'
+#' @return A `data.frame` sorted by ascending `criterion` with columns:
+#' \describe{
+#'   \item{dimension}{Integer model dimension.}
+#'   \item{predictors}{Character string of predictor indices for the retained
+#'     model.}
+#'   \item{criterion}{Numeric criterion score.}
+#'   \item{gap}{Numeric difference between `criterion` and the global minimum
+#'     criterion score across pooled retained models.}
+#' }
+#'
+#' @examples
+#' set.seed(42)
+#' X <- matrix(rnorm(60 * 5), nrow = 60, ncol = 5)
+#' y <- 2 * X[, 1] - 1.5 * X[, 2] + rnorm(60)
+#' fit_r <- spider_rashomon(y = y, X = X, p_max = 3, q = 0.5)
+#' rashomon_set(fit_r, delta = 2)
+#'
+#' @export
 rashomon_set <- function(object, delta){
   if (!inherits(object, "spider")) {
     stop("Input results must be of class 'spider'")

@@ -18,8 +18,7 @@
 #' print(fit)
 #'
 #' @export
-print.spider <- function(x, ...) 
-  
+print.spider <- function(x, ...) {
   cat("\n")
   cat("SPIDER Object\n")
   cat("-------------\n")
@@ -35,7 +34,6 @@ print.spider <- function(x, ...)
     for (w in x$meta$warnings) {
       cat("  -", w, "\n")
     }
-    
   }
   cat("Reproducibility\n")
   cat("  Seed:", x$meta$reproducibility$seed, "\n")
@@ -47,13 +45,11 @@ print.spider <- function(x, ...)
   cat("\n")
   
   for (d in seq_along(x$group)) {
-    
     if (is.null(x$group[[d]])) {
       next
     }
     
     d_models <- nrow(x$group[[d]])
-    
     d_retained <- length(x$selected_group[[d]])
     
     cat(
@@ -61,10 +57,7 @@ print.spider <- function(x, ...)
       d_models, "model(s),",
       d_retained, "retained\n"
     )
-    
   }
   
   invisible(x)
-  
 }
-
