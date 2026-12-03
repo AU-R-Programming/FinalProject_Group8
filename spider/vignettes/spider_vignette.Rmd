@@ -1,10 +1,8 @@
 ---
-title: "Vignette Title"
-author: "Bria Smith, Kenneth Lopez, Mackenzie Benton"
-date: "`r Sys.Date()`"
+title: "Spider Vignette"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Vignette Title}
+  %\VignetteIndexEntry{Spider Vignette}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

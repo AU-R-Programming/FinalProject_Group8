@@ -102,7 +102,7 @@ spider_rashomon <- function(
   if (length(delta) != p_max){
     stop("delta must be a vector with length equal to p_max")
   }
-  if (any(delta) < 0){
+  if (any(delta < 0)){
     stop("delta must be a vector of non-negative values")
   }
 
@@ -139,7 +139,7 @@ spider_rashomon <- function(
   delta_1 <- delta[1]
   cmin_1 <- min(criteria[[1]], na.rm = TRUE)
 
-  tol_cutoff[1] <- ((cmin_1 + delta_1) <= delta_1) # Establishes the tolerance cutoff for the first dimension
+  tol_cutoff[1] <- (cmin_1 + delta_1) # Establishes the tolerance cutoff for the first dimension (Removed <= bc it returns a logical (TRUE/FALSE) instead of the numeric cutoff  )
   selected_group[[1]] <- which(criteria[[1]] <= tol_cutoff)
 
   # Dimensions 2 - p_max
@@ -209,9 +209,8 @@ spider_rashomon <- function(
       }
 
       threshold[d] <- quantile(finite_scores,probs = q,type = quantile_type)
-      selected_group[[d]] <- which(criteria[[d]] <= tol_cutoff[d])
       tol_cutoff[d] <- min(finite_scores) + delta[d] # Includes the tolerance cutoff for d and uses minimum values instead of finite for function.
-
+      selected_group[[d]] <- which(criteria[[d]] <= tol_cutoff[d])
 
       if (length(selected_group[[d]]) == 0) {
         stopping_reason <- "No models were retained."
@@ -301,6 +300,12 @@ rashomon_set <- function(object, delta){
   depth <- object$meta$completed_depth
   pieces <- vector("list", length = depth)
   for (d in seq_len(depth)) {
+    
+    idx <- object$selected_group[[d]]
+    if (length(idx) == 0) {
+      next
+    }
+    
     pieces[[d]] <- data.frame(
       dimension = d,
       predictors = apply(object$group[[d]][object$selected_group[[d]], , drop = FALSE], 1, paste, collapse = ", "),
@@ -310,6 +315,18 @@ rashomon_set <- function(object, delta){
 
   }
   combined <- do.call(rbind, pieces)
+
+# added this if statement to help in cases where no models were retained and combined is empty.
+  if (is.null(combined) || nrow(combined) == 0) {
+    return(data.frame(
+      dimension = integer(0),
+      predictors = character(0),
+      criterion = numeric(0),
+      gap = numeric(0),
+      stringsAsFactors = FALSE
+    ))
+  }
+  
   pooled <- combined[is.finite(combined$criterion), , drop = FALSE]
   global_min <- min(pooled$criterion)
   pooled$gap <- pooled$criterion - global_min
@@ -319,3 +336,4 @@ rashomon_set <- function(object, delta){
   rownames(out) <- NULL
   return(out)
 }
+
