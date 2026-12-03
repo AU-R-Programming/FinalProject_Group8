@@ -82,3 +82,38 @@ if (!identical(result3, result4)) {
 }
 ```
 The purpose of this test was to double check that different seeds do not impact the default portions of the SPIDER algorithm when no random sampling occurs. Since in both `result3` and `result4` `m = NULL`, no random sampling is occurring, therefore we want this test to pass because both testing objects should produce the same models even with different seeds. However, this provided code `!identical(result3, result4)` was showing us the `stop()` message. This is because that line is checking that every single part of those testing objects are identical, which will not be the case because the seeds are different. This was fixed by checking for specific results (group, criteria, and selected_group) within the function. 
+
+# Bug Identification 
+*Benton* -  I have been having Copilot sometimes create the shell for a section so that I can make sure that I get all of the main parts while still writing my own code. To test #12 in Section 5 it provided me the following shell: 
+
+``` {r, eval = FALSE}
+
+tied_result <- spider(
+  ...
+)
+
+for(d in seq_along(tied_result$criteria)) {
+
+    if(is.null(tied_result$criteria[[d]])) {
+        next
+    }
+
+    # rows tied at the threshold
+
+    tied_rows <- ...
+
+    # were those rows retained?
+
+    retained_rows <- ...
+
+    if(...) {
+
+        stop("Tied criterion values did not follow the retention rule.")
+
+    }
+
+}
+
+```
+
+To create `tied_results`, I just copied another set of test parameters from earlier in this section `tied_result <- spider(y = y, X = X, p_max = 1, q = 0.5, seed = 123, m = NULL)`. Before I could even start the rest of the shell, trying to run `tied_results` resulted in an error that identified a major indexing bug in the SPIDER algorithm. See the vignette for the full bug report. 

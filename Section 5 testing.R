@@ -2,101 +2,131 @@
 
 # group[[d]] has exactly d columns;
 
-for(d in seq_along(result$group)){
-  
-  if(is.null(result$group[[d]])){
-    next
+  for(d in seq_along(result$group)){
+    
+    if(is.null(result$group[[d]])){
+      next
+    }
+    
+    if (ncol(result$group[[d]]) != d){
+      stop("Number of columns don't match correctly.")
+    } else {
+      print("PASS")
+    }
+    
   }
-  
-  if (ncol(result$group[[d]]) != d){
-    stop("Number of columns don't match correctly.")
-  } else {
-    print("PASS")
-  }
-  
-}
 
 # criteria[[d]] has one value per row of group[[d]];
 
-for(d in seq_along(result$group)){
-  
-  if(is.null(result$group[[d]])){
-    next
-  }
-  
-  if (nrow(result$group[[d]]) != length(result$criteria[[d]])){
-    stop(
-      paste(
-        "Dimension", d,
-        "has", nrow(result$group[[d]]), "rows but",
-        length(result$criteria[[d]]), "criterion values."
+  for(d in seq_along(result$group)){
+    
+    if(is.null(result$group[[d]])){
+      next
+    }
+    
+    if (nrow(result$group[[d]]) != length(result$criteria[[d]])){
+      stop(
+        paste(
+          "Dimension", d,
+          "has", nrow(result$group[[d]]), "rows but",
+          length(result$criteria[[d]]), "criterion values."
+        )
       )
-    )
-  } else {
-    print("PASS")
+    } else {
+      print("PASS")
+    }
+    
   }
-  
-}
 
 # every stored predictor row is strictly increasing;
 
-for(d in seq_along(result$group)) {
-  
-  if(is.null(result$group[[d]])) {
-    next
-  }
-  for(i in seq_len(nrow(result$group[[d]]))) {
-    row <- result$group[[d]][i, ]
-    if(any(diff(row) <= 0)) {
-      stop("The predictor row is not increasing.")
+  for(d in seq_along(result$group)) {
+    
+    if(is.null(result$group[[d]])) {
+      next
     }
-  }
-} 
-print("Pass")
+    for(i in seq_len(nrow(result$group[[d]]))) {
+      row <- result$group[[d]][i, ]
+      if(any(diff(row) <= 0)) {
+        stop("The predictor row is not increasing.")
+      }
+    }
+  } 
+  print("Pass")
 
 # no duplicate model rows occur within a dimension;
 
-for(d in seq_along(result$group)){
-  
-  if(is.null(result$group[[d]])){
-    next
+  for(d in seq_along(result$group)){
+    
+    if(is.null(result$group[[d]])){
+      next
+    }
+    
+    if (any(duplicated(result$group[[d]]))) {
+      stop("There are duplicate model rows")
+    }
   }
-  
-  if (any(duplicated(result$group[[d]]))) {
-    stop("There are duplicate model rows")
-  }
-}
-print("Pass")
+  print("Pass")
 
 # selected_group[[d]] contains valid row indices;
 
-for(d in seq_along(result$group)){
-  
-  if(is.null(result$group[[d]])){
-    next
+  for(d in seq_along(result$group)){
+    
+    if(is.null(result$group[[d]])){
+      next
+    }
+    
+    if (max(result$selected_group[[d]]) > nrow(result$group[[d]]) || min(result$selected_group[[d]]) < 1) {
+      stop("There are invalid row indices in selected_group")
+    }
   }
-  
-  if (max(result$selected_group[[d]]) > nrow(result$group[[d]]) || min(result$selected_group[[d]]) < 1) {
-    stop("There are invalid row indices in selected_group")
-  }
-}
-print("Pass")
+  print("Pass")
 
 # selected scores satisfy the recorded threshold;
 
-for(d in seq_along(result$group)){
-  
-  if(is.null(result$group[[d]])){
-    next
+  for(d in seq_along(result$group)){
+    
+    if(is.null(result$group[[d]])){
+      next
+    }
+    
+    if (any(result$criteria[[d]][result$selected_group[[d]]] > result$thresholds[[d]])) {
+      stop("The selected scores do not satisfy the recorded threshold.")
+    } 
   }
-  
-  if (any(result$criteria[[d]][result$selected_group[[d]]] > result$thresholds[[d]])) {
-    stop("The selected scores do not satisfy the recorded threshold.")
-  } 
-}
-print("Pass")
+  print("Pass")
 
 # every dimension-(d) model has a retained dimension-(d-1) parent;
+
+  for(d in 2:length(result$group)) {
+    
+    parent_models <- result$group[[d - 1]][result$selected_group[[d - 1]], ,drop=FALSE]
+    child_models <- result$group[[d]]
+    
+    for(i in seq_len(nrow(child_models))) {
+      child <- child_models[i, ]
+      parent_found <- FALSE
+      
+      for(j in seq_along(child)) {
+        
+        parent_keys <- apply(parent_models, 1, function(x) paste(x, collapse = ","))
+        possible_parent <- child[-j]
+        possible_parent_key <- paste(possible_parent, collapse = ",")
+        
+        if(possible_parent_key %in% parent_keys) {
+          parent_found <- TRUE
+          break
+        }
+      }
+      
+      if(!parent_found) {
+        stop(
+          "Dimension-d model does not have a retained parent."
+        )
+      }
+    }
+  }
+  print("Pass")
 
 
 # identical seeds reproduce the same evaluated subsets; [@R-identical]
@@ -302,17 +332,18 @@ print("Pass")
 
 # tied criterion values follow the documented retention rule; 
 
-  # Create a situation with tied criterion values
-  
   tied_result <- spider(
     y = y,
-    X = X,
+    X = cbind(X[,1], X[,1], X[,2]),
     p_max = 1,
     q = 0.5,
     seed = 123,
     m = NULL
   )
   
+  tied_result$criteria
+  tied_result$thresholds
+  tied_result$selected_group
   
   for(d in seq_along(tied_result$criteria)) {
     
@@ -320,21 +351,45 @@ print("Pass")
       next
     }
     
-    # find criterion values equal to the threshold
+    tied_rows <- which(tied_result$criteria[[d]] == tied_result$thresholds[[d]])
+    retained_rows <- tied_result$selected_group[[d]]
     
-    ...
-    
-    # verify those tied models were retained
-    
-    ...
-    
-    if(...) {
-      
+    if(!all(tied_rows %in% retained_rows)) {
       stop("Tied criterion values did not follow the retention rule.")
-      
     }
-    
+  }
+  print("Pass")
+  
+# a failed or non-finite candidate fit follows a documented policy without corrupting alignment.
+
+  # Testing showed that lm() and AIC() did not naturally produce
+  # non-finite criterion values during SPIDER execution.
+  nonfinite_found <- FALSE
+  for(d in seq_along(result$criteria)) {
+    if(any(!is.finite(result$criteria[[d]]))) {
+      nonfinite_found <- TRUE
+      if(nrow(result$group[[d]]) != length(result$criteria[[d]])) {
+        stop("Non-finite handling corrupted alignment.")
+      }
+    }
   }
   
-# a failed or nonfinite candidate fit follows a documented policy without corrupting alignment.
-
+  if(!nonfinite_found) {
+    print("No non-finite criterion values were produced.")
+  }
+  
+  # Instead testing if the finite_scores <- criteria[[d]][is.finite(criteria[[d]])] 
+  #and the following check loop would work
+  
+  fake_criteria <- c(100, Inf, 120)
+  finite_scores <- fake_criteria[is.finite(fake_criteria)]
+  
+  if (length(finite_scores) != 2) {
+    stop("Non-finite values were not removed correctly.")
+  }
+  
+  if (!all(finite_scores == c(100, 120))) {
+    stop("Finite score alignment was corrupted.")
+  }
+  
+  print("Pass")
