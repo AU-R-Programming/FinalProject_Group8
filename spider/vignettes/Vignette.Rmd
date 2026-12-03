@@ -14,6 +14,13 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
 )
+
+knitr::opts_chunk$set(
+  fig.width = 8,
+  fig.height = 5,
+  out.width = "100%",
+  fig.align = "center"
+)
 ```
 
 # Bug Reporting 
@@ -200,6 +207,11 @@ knitr::kable(
   ),
   row.names = FALSE
 )
+```
+
+### Using the SPIDER package: an example
+```{r}
+library(spider)
 ```
 
 ## Section 7
@@ -526,3 +538,4 @@ p_test_rmse <- ggplot(comp_df, aes(x = Bar_Order, y = Test_RMSE, fill = Tier)) +
 
 print(p_test_rmse)
 ```
+These results state that there are several linear models that have similar AIC scores the predict Outstate tuition almost equally well. They also state which predictors stay in every model, called core predictors, and which swap between models. AIC alone, however does not serve as the sole predictor for model goodness, as model with small AIC differences can swap positions on test RMSE. A predictor in every model only shows a statically link, it is not enough to claim causality, similarly, leaving out a correlated predictor does not inherently mean it has no real-world impact. 
