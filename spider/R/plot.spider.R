@@ -19,7 +19,6 @@
 #' @importFrom graphics legend lines plot points
 #' @export
 plot.spider <- function(x, ...) {
-plot.spider <- function(x, ...) {
   
   n_dimensions <- length(x$group)
   

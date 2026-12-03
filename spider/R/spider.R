@@ -53,7 +53,6 @@
 #' @importFrom stats AIC lm quantile
 #' @export
 spider <- function(
-spider <- function(
    y,
    X,
    p_max,

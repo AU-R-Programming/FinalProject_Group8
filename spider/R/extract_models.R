@@ -28,7 +28,6 @@
 #'
 #' @export
 extract_models <- function(x) {
-extract_models <- function(x){
   
   models <- list()
   
