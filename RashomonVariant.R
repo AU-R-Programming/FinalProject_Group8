@@ -196,8 +196,10 @@ spider_rashomon <- function(
   return(results)
 }
 
+# Validating the inputs and creating the function to filter global final AIC
+
 rashomon_set <- function(object, delta){
-  if (class(object) != "spider") {
+  if (!inherits(object, "spider")) {
     stop("Input results must be of class 'spider'")
   }
   if (length(delta) != 1 || !is.finite(delta)) {
@@ -208,15 +210,23 @@ rashomon_set <- function(object, delta){
   }
 
   depth <- object$meta$completed_depth
+  pieces <- vector("list", length = depth)
   for (d in seq_len(depth)) {
-    df <- data.frame(
+    pieces[[d]] <- data.frame(
       dimension = d,
       predictors = apply(object$group[[d]][object$selected_group[[d]], , drop = FALSE], 1, paste, collapse = ", "),
-      criterion = object$criteria[[d]][object$selected_group[[d]]]
+      criterion = object$criteria[[d]][object$selected_group[[d]]],
+      stringsAsFactors = FALSE
     )
+
   }
-  pooled <- is.finite(df$criterion)
-  global_min <- min(df$criterion, na.rm = TRUE)
+  combined <- do.call(rbind, pieces)
+  pooled <- combined[is.finite(combined$criterion), , drop = FALSE]
+  global_min <- min(pooled$criterion)
   pooled$gap <- pooled$criterion - global_min
 
+  out <- pooled[pooled$gap <= delta, , drop = FALSE]
+  out <- out[order(out$criterion), , drop = FALSE]
+  rownames(out) <- NULL
+  return(out)
 }
