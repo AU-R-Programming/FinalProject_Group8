@@ -1,12 +1,22 @@
 Package: spider
 Type: Package
-Title: What the Package Does (Title Case)
+Title: R for Data Science Final Project
 Version: 0.1.0
 Authors@R: c(
     person(
-      "Jane", "Doe",
-      email = "jane@example.com",
+      "Mackenzie", "Benton",
+      email = "mzb0235@auburn.edu",
       role = c("aut", "cre")
+    ),
+    person(
+    "Kenneth", "Lopez",
+    email = "ksl0040@auburn.edu",
+    role = c("cre")
+    ),
+    person(
+    "Bria", "Smith",
+    email = "bzs0144@auburn.edu",
+    role = c("cre")
     )
   )
 Description: More about what it does (maybe more than one line).
@@ -14,3 +24,4 @@ Description: More about what it does (maybe more than one line).
 License: What license is it under?
 Encoding: UTF-8
 LazyData: true
+RoxygenNote: 7.3.3
