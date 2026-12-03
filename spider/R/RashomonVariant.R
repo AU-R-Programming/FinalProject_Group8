@@ -319,3 +319,6 @@ rashomon_set <- function(object, delta){
   rownames(out) <- NULL
   return(out)
 }
+
+
+fit <- rashomon_variant(y = y, X = X, p_max = 4, q = 0.5, m = 50, delta = rep(2, 4))
