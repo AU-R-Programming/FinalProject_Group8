@@ -1,3 +1,58 @@
+#' Fit a Screened Subset Search Across Model Dimensions
+#'
+#' Evaluates candidate linear regression models across dimensions `1` through
+#' `p_max` using a screening set of predictors selected at dimension 1,
+#' retaining top-scoring models at each depth according to a quantile threshold.
+#'
+#' @param y A numeric response vector of length `nrow(X)`.
+#' @param X A numeric predictor matrix with rows matching `length(y)`.
+#' @param p_max A single integer/numeric value giving the maximum model
+#'   dimension (number of predictors) to evaluate; must be between `1` and
+#'   `ncol(X)`.
+#' @param q A numeric quantile probability strictly between `0` and `1` used to
+#'   set the retention threshold at each dimension (`criteria <= threshold`).
+#' @param m Optional positive integer/numeric cap on the number of candidate
+#'   models evaluated at dimensions `>= 2`. If more candidates are generated,
+#'   a random sample of size `m` is drawn using `seed`. `NULL` (default) imposes
+#'   no cap.
+#' @param family Character string specifying the model family. Currently only
+#'   `"gaussian"` is supported.
+#' @param eval_func A function applied to each fitted `lm` model to compute its
+#'   selection score (lower values are treated as better). Defaults to
+#'   [stats::AIC()].
+#' @param seed Integer seed passed to [base::set.seed()] when subsampling
+#'   candidate models to size `m`.
+#' @param quantile_type Integer passed to the `type` argument of
+#'   [stats::quantile()] when computing dimension retention thresholds. Defaults
+#'   to `1`.
+#'
+#' @return An object of S3 class `"spider"`, which is a list containing:
+#' \describe{
+#'   \item{group}{A list of length `p_max` where element `d` is a matrix of
+#'     predictor column indices for candidate models at dimension `d`.}
+#'   \item{criteria}{A list of length `p_max` containing numeric criterion
+#'     scores for each candidate model in `group[[d]]`.}
+#'   \item{selected_group}{A list of length `p_max` containing row indices of
+#'     `group[[d]]` retained at or below `threshold[d]`.}
+#'   \item{id_screening}{Integer vector of predictor column indices retained at
+#'     dimension 1 used to expand candidate subsets in higher dimensions.}
+#'   \item{thresholds}{Numeric vector of length `p_max` giving the quantile
+#'     cutoff at each dimension.}
+#'   \item{meta}{A list recording `settings`, `completed_depth`,
+#'     `stopping_reason`, `warnings`, and `reproducibility` (`seed` and
+#'     `quantile_type`).}
+#' }
+#'
+#' @examples
+#' set.seed(42)
+#' X <- matrix(rnorm(60 * 5), nrow = 60, ncol = 5)
+#' y <- 2 * X[, 1] - 1.5 * X[, 2] + rnorm(60)
+#' fit <- spider(y = y, X = X, p_max = 3, q = 0.5)
+#' print(fit)
+#'
+#' @importFrom stats AIC lm quantile
+#' @export
+spider <- function(
 spider <- function(
    y,
    X,
