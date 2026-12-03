@@ -300,12 +300,12 @@ rashomon_set <- function(object, delta){
   depth <- object$meta$completed_depth
   pieces <- vector("list", length = depth)
   for (d in seq_len(depth)) {
-    
+
     idx <- object$selected_group[[d]]
     if (length(idx) == 0) {
       next
     }
-    
+
     pieces[[d]] <- data.frame(
       dimension = d,
       predictors = apply(object$group[[d]][object$selected_group[[d]], , drop = FALSE], 1, paste, collapse = ", "),
@@ -326,7 +326,7 @@ rashomon_set <- function(object, delta){
       stringsAsFactors = FALSE
     ))
   }
-  
+
   pooled <- combined[is.finite(combined$criterion), , drop = FALSE]
   global_min <- min(pooled$criterion)
   pooled$gap <- pooled$criterion - global_min
