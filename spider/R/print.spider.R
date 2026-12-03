@@ -1,4 +1,24 @@
-print.spider <- function(x, ...) {
+#' Print a Summary Header and Dimension Counts for a Spider Object
+#'
+#' Displays metadata (completed depth, stopping reason, warnings, and
+#' reproducibility settings) along with the number of evaluated and retained
+#' models for each populated dimension of a `"spider"` object.
+#'
+#' @param x An object of class `"spider"` returned by [spider()].
+#' @param ... Additional arguments passed to or from other print methods
+#'   (currently unused).
+#'
+#' @return Invisibly returns `x`.
+#'
+#' @examples
+#' set.seed(42)
+#' X <- matrix(rnorm(60 * 4), nrow = 60, ncol = 4)
+#' y <- 2 * X[, 1] - X[, 2] + rnorm(60)
+#' fit <- spider(y = y, X = X, p_max = 2, q = 0.5)
+#' print(fit)
+#'
+#' @export
+print.spider <- function(x, ...) 
   
   cat("\n")
   cat("SPIDER Object\n")
