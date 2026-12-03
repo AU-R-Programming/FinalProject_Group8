@@ -70,6 +70,7 @@ spider <- function(
 
   # Dimensions 2 - p_max
   
+  if(p_max >=2){  
   for(d in 2:p_max){
     
       parents <- group[[d - 1]][selected_group[[d - 1]], ,drop=FALSE]
@@ -142,7 +143,7 @@ spider <- function(
   }
   completed_depth <- d
   }
-  
+}
   # 4.2 Return Components 
   settings = list(
     p_max = p_max,
@@ -174,4 +175,9 @@ spider <- function(
   return(results)
 }
 
-
+spider(
+  y = y,
+  X = X,
+  p_max = 1,
+  q = 0.5
+)

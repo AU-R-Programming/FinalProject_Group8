@@ -21,7 +21,7 @@ knitr::opts_chunk$set(
 While trying to test if the criterion values were following the retention rule in section 5, a bug in the SPIDER function was discovered while trying to create a testing object. The following error message occurred after attempting to create my testing object:
 
 ```text
-> spider(
+> tied_result <- spider(
 +   y = y,
 +   X = X,
 +   p_max = 1,
@@ -33,3 +33,4 @@ Error in group[[d - 1]] :
   attempt to select less than one element in get1index <real>
 ```
 
+When `p_max = 1`, the SPIDER algorithm should only loop through the "Dimension 1" part of the code since there is only one dimension for it to look at. When setting the `p_max` in `tied_result` equal to 1, we revealed that the SPIDER algorithm was not stopping in Dimension 1, but was instead moving on to the "Dimensions 2 - p_max". It was going into this for loop because the conditions are set to `for(d in 2:p_max)`, which R reads in `tied_result` as `2:1`. This condition works, so R goes through this loop. An indexing error occurs when the loop hits `group[[d - 1]]` when `d = 1`. This part of the algorithm is checking the previous dimensions. If `group[[0]]`, then there is no previous dimension to check, therefore, we see the error above.

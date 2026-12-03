@@ -313,6 +313,7 @@ print("Pass")
     m = NULL
   )
   
+  
   for(d in seq_along(tied_result$criteria)) {
     
     if(is.null(tied_result$criteria[[d]])) {
