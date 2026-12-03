@@ -1,4 +1,4 @@
-rashomon_variant <- function(
+spider_rashomon <- function(
     y,
     X,
     p_max,
@@ -196,9 +196,27 @@ rashomon_variant <- function(
   return(results)
 }
 
-rashomon_variant(
-  y = y,
-  X = X,
-  p_max = 1,
-  q = 0.5
-)
+rashomon_set <- function(object, delta){
+  if (class(object) != "spider") {
+    stop("Input results must be of class 'spider'")
+  }
+  if (length(delta) != 1 || !is.finite(delta)) {
+    stop("Delta must be a single numeric value")
+  }
+  if (delta < 0) {
+    stop("Delta must be a non-negative value")
+  }
+
+  depth <- object$meta$completed_depth
+  for (d in seq_len(depth)) {
+    df <- data.frame(
+      dimension = d,
+      predictors = apply(object$group[[d]][object$selected_group[[d]], , drop = FALSE], 1, paste, collapse = ", "),
+      criterion = object$criteria[[d]][object$selected_group[[d]]]
+    )
+  }
+  pooled <- is.finite(df$criterion)
+  global_min <- min(df$criterion, na.rm = TRUE)
+  pooled$gap <- pooled$criterion - global_min
+
+}
