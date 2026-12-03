@@ -117,3 +117,39 @@ for(d in seq_along(tied_result$criteria)) {
 ```
 
 To create `tied_results`, I just copied another set of test parameters from earlier in this section `tied_result <- spider(y = y, X = X, p_max = 1, q = 0.5, seed = 123, m = NULL)`. Before I could even start the rest of the shell, trying to run `tied_results` resulted in an error that identified a major indexing bug in the SPIDER algorithm. See the vignette for the full bug report. 
+
+# Verifying the Rashomon Variant Code works and Bug Identification
+*Smith* - For the majority of the Rashomon Variant code, it required me to have an understanding of the base algorithm and I was able to use it as a skeleton for the variant code. To complete this code, however, I used Claude to create shell codes to ensure the major sections of the code were correct. To verify that the entirety of the Rashomon Spider Variant function and code worked, I used Claude to create simulated data that I could use to test the functions. The code is as follows:
+```{r, eval=FALSE}
+set.seed(2026)
+
+n <- 80
+
+# two latent signals
+z1 <- rnorm(n)
+z2 <- rnorm(n)
+
+# block 1: three strongly correlated copies of z1
+x1 <- z1 + rnorm(n, sd = 0.2)
+x2 <- z1 + rnorm(n, sd = 0.2)
+x3 <- z1 + rnorm(n, sd = 0.2)
+
+# block 2: two strongly correlated copies of z2
+x4 <- z2 + rnorm(n, sd = 0.2)
+x5 <- z2 + rnorm(n, sd = 0.2)
+
+# noise predictors
+x6 <- rnorm(n)
+x7 <- rnorm(n)
+
+X <- cbind(x1, x2, x3, x4, x5, x6, x7)
+colnames(X) <- paste0("x", 1:7)
+
+# response driven by the latent signals
+y <- 2 * z1 + 1.5 * z2 + rnorm(n, sd = 1)
+
+
+fit <- rashomon_variant(y = y, X = X, p_max = 4, q = 0.5, m = 50, delta = rep(2, 4))
+```
+However, when running the fit line, I received two errors for specific lines of code. The first was error was in the following line of code:
+
