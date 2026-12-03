@@ -11,12 +11,12 @@ Authors@R: c(
     person(
     "Kenneth", "Lopez",
     email = "ksl0040@auburn.edu",
-    role = c("aut", "cre")
+    role = c("cre")
     ),
     person(
     "Bria", "Smith",
     email = "bzs0144@auburn.edu",
-    role = c("aut", "cre")
+    role = c("cre")
     )
   )
 Description: More about what it does (maybe more than one line).
