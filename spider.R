@@ -175,9 +175,5 @@ spider <- function(
   return(results)
 }
 
-spider(
-  y = y,
-  X = X,
-  p_max = 1,
-  q = 0.5
-)
+
+

@@ -64,57 +64,93 @@ This section is validating each input that the user provides. This algorithm has
   }
 ```  
   
-## Pre-allocating 
+## Pre-allocating the data structures
 
 Preallocating place holders for values in a loop helps not only the function to stay organized, but it also helps the function run faster when called and takes up less memory [@uva_preallocate_loops]. The SPIDER_Algortihm_Specifications PDF also provided a table that outlined the returned objects types that we were then able to preallocate [@so_preallocate_list]. We also preallocated the items in meta, not only for good optimization practices, but also in case no warning messages came up or the run only went through once. There would still be items in meta that the user could see on return. 
-```{r, eval=FALSE}  
-  # preallocating group, criteria, and selected_group [@so_preallocate_list]
+
+```{r, echo=TRUE}
+
+knitr::kable(
+  data.frame(
+    Object = c("`group`",
+               "`criteria`",
+               "`selected_group`",
+               "`threshold`"),
+    `What it Stores` = c(
+      "the predictor combinations that were tested",
+      "AIC values",
+      "surviving models after testing",
+      "the score needed for a model to survive"
+    )
+  ),
+  align = c("l", "l")
+)
+
+```
   
+```{r, eval=FALSE}  
+# preallocating group, criteria, and selected_group 
   group <- vector("list", length = p_max)
   criteria <- vector("list", length = p_max)
   selected_group <- vector("list", length = p_max)
   threshold <- numeric(length = p_max)
  
-   #preallocating messages for the returned results
+# preallocating messages for the returned results
   stopping_reason <- "reached_p_max"
   completed_depth <- 1
   warnings <- character(0)
-```
-
-
-## Dimension 1 (pseudocode)
-
-```{r, eval=FALSE}
   
+# preallocating p, group, and criteria  
   p <- ncol(X)
   group[[1]] <- matrix(1:p, ncol = 1)
   criteria[[1]] <- numeric(p)
+```
+
+Lists were chosen for `group`, `criteria`, and `selected_group` because each dimension could have a different number of models which a matrix would have had a harder time keeping up with. 
+
+## Singleton Models 
+
+The `for` loop below is actually testing every predictor (`model <- lm(y ~ X[, j])`) then calculating and saving model evaluation criteria (`criteria[[1]][j] <- eval_func(model)`) which is set to be whatever the user decides `eval_func` should be. By default `eval_func` is set to calculate AIC. Once `criteria` is created, the next three lines are going through the list, finding what value is the `threshold`, using that value to create `selected_group` which holds the *positions* of the predictors that passed the threshold check (retained models), before finally creating id_screening which is holding the predictor *values* that survived. This is important because there are times where the following code will need the positions of the surviving predictors or the values so by setting up `selected_group` and `id_screening` we can refer to what we need later. 
+
+You'll notice in this code block that everything is indexing the 1 position. This is due to the fact that this section is just looking at calculating and saving the information for the singleton models (contain only one predictor).  
+
+As a note for `threshold`, the argument `type` had to be set to equal `quantile_type`. This is because `quantile()` has a default argument to use quantile type 7, however our SPIDER function's default quantile type is 1. So by setting `type = quantile_type`, we are able to have that calculation done with the users preferred quantile type. 
+
+```{r, eval=FALSE}
   
   for (j in 1:p) {
-    
     model <- lm(y ~ X[, j])
     criteria[[1]][j] <- eval_func(model)
-    
   }
   
-  threshold[1] <- quantile(criteria[[1]],probs = q,type = quantile_type) #quantile type 7 is the default, our function sets the default to 1
+  threshold[1] <- quantile(criteria[[1]],probs = q,type = quantile_type) 
   selected_group[[1]] <- which(criteria[[1]] <= threshold[1])
   id_screening <- group[[1]][selected_group[[1]], 1]
+  
 ``` 
   
+# Multi-dimensional models 
+
+In the next step we have to check if `p_max` is greater than 1. If it is, the algorithm continues to loop through dimensions of models with more than one predictor. This loop first looks at 2 predictor models before moving to check the 3 predictor models and so forth before reaching the `p_max` which is the most amount of predictor models in the function. `parents` is looking for the models that survived the previous dimension and stores them in a matrix to be used later on to create the larger candidate models. `drop=FALSE` was used to make sure that we preserve the matrix of `parents` even if only one row of models survives. The next if statement is checking to see if there are any retained parents and stopping if it doesn't find any.
+
 ```{r, eval=FALSE}  
-  # Dimensions 2 - p_max
   
+  if(p_max >=2){  
+    
   for(d in 2:p_max){
     
       parents <- group[[d - 1]][selected_group[[d - 1]], ,drop=FALSE]
-      if (nrow(parents) == 0) {
-        
+     
+       if (nrow(parents) == 0) {
         stopping_reason <- "no retained parents"
         break
-        
-      }
-      children <- list()
+       }
+      
+```
+
+``` {r, eval=FALSE}
+    
+children <- list()
       
     for(i in 1:nrow(parents)){
       
@@ -122,14 +158,17 @@ Preallocating place holders for values in a loop helps not only the function to 
       addable <- setdiff(id_screening,parent) #[@gfg_vector_difference]
       
       for(j in addable){
-      
       child <- c(parent, j)
       child <- child[order(child)]
       children[[length(children) + 1]] <- child
-    }  
+      }  
       
     }
-      
+
+```
+
+```{r, eval = FALSE}   
+
       if (length(children) == 0) {
         stopping_reason <- "No child rows exist"
         break
@@ -149,7 +188,10 @@ Preallocating place holders for values in a loop helps not only the function to 
     sampled_rows <- sample(1:nrow(children), size = m, replace = FALSE)
     children <- children[sampled_rows, , drop = FALSE]
   }
-  
+```    
+    
+```{r, eval = FALSE}  
+
   group[[d]] <- children
   
   criteria[[d]] <- numeric(nrow(group[[d]]))
@@ -159,9 +201,10 @@ Preallocating place holders for values in a loop helps not only the function to 
     predictors <- group[[d]][r, ]
     model <- lm(y ~ X[, predictors])
     criteria[[d]][r] <- eval_func(model)
-    
   }
-  
+```
+
+```{r, eval = FALSE}  
   finite_scores <- criteria[[d]][is.finite(criteria[[d]])] #[@r_is_finite]
   
   if (length(finite_scores) == 0) {
@@ -178,39 +221,7 @@ Preallocating place holders for values in a loop helps not only the function to 
   }
   completed_depth <- d
   }
-```
-
-
-```{r, eval=FALSE}
-  # 4.2 Return Components 
-  settings = list(
-    p_max = p_max,
-    q = q,
-    m = m,
-    family = family
-  )
-  
-  reproducibility  <- list(seed = seed,
-                          quantile_type = quantile_type)
-  
-  meta = list(settings = settings,
-              completed_depth = completed_depth,
-              stopping_reason = stopping_reason, 
-              warnings = warnings, 
-              reproducibility  = reproducibility 
-              )
-
-  results <- list(
-    group = group, 
-    criteria = criteria, 
-    selected_group = selected_group, 
-    id_screening = id_screening, 
-    thresholds = threshold, 
-    meta = meta
-  )
-  
-  class(results) <- "spider"
-  return(results)
+}
 }
 ```
 
