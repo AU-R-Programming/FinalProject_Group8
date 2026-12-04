@@ -6,7 +6,7 @@ vignette: >
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
-
+  
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
@@ -24,19 +24,19 @@ knitr::opts_chunk$set(
 # Bug Reporting 
 
 While trying to test if the criterion values were following the retention rule in section 5, a bug in the SPIDER function was discovered while trying to create a testing object. The following error message occurred after attempting to create my testing object:
-
-```text
+  
+  ```text
 > tied_result <- spider(
-+   y = y,
-+   X = X,
-+   p_max = 1,
-+   q = 0.5,
-+   seed = 123,
-+   m = NULL
-+ )
+  +   y = y,
+  +   X = X,
+  +   p_max = 1,
+  +   q = 0.5,
+  +   seed = 123,
+  +   m = NULL
+  + )
 Error in group[[d - 1]] :
   attempt to select less than one element in get1index <real>
-```
+  ```
 
 When `p_max = 1`, the SPIDER algorithm should only loop through the "Dimension 1" part of the code since there is only one dimension for it to look at. When setting the `p_max` in `tied_result` equal to 1, we revealed that the SPIDER algorithm was not stopping in Dimension 1, but was instead moving on to the "Dimensions 2 - p_max". It was going into this for loop because the conditions are set to `for(d in 2:p_max)`, which R reads in `tied_result` as `2:1`. This condition works, so R goes through this loop. An indexing error occurs when the loop hits `group[[d - 1]]` when `d = 1`. This part of the algorithm is checking the previous dimensions. If `group[[0]]`, then there is no previous dimension to check, therefore, we see the error above. 
 
@@ -45,7 +45,7 @@ Fixed it by putting the entire "Dimensions 2 - p_max" in an `if` statement that 
 # Bug Reporting (Section 7)
 
 While creating the `rashomon_set` function, the following error occurred when creating the package:
-``` 
+  ``` 
 
 "Error in data.frame(
   dimension = d,
@@ -56,20 +56,20 @@ While creating the `rashomon_set` function, the following error occurred when cr
   criterion = object$criteria[[d]][object$selected_group[[d]]]
 ) :
   arguments imply differing number of rows: 1, 0"
-  
-```
-This error occurreed because the algorithm was trying to create a dataframe with 0 rows, and I did not have a check in place to see if there were no retained models. This was fixed by adding a check that would make an empty dataframe if there were no retained models. After implementing the following code, the package could be created and the code ran even when there were no retained models:
 
 ```
-  if (is.null(combined) || nrow(combined) == 0) {
-    return(data.frame(
-      dimension = integer(0),
-      predictors = character(0),
-      criterion = numeric(0),
-      gap = numeric(0),
-      stringsAsFactors = FALSE
-    ))
-  }
+This error occurreed because the algorithm was trying to create a dataframe with 0 rows, and I did not have a check in place to see if there were no retained models. This was fixed by adding a check that would make an empty dataframe if there were no retained models. After implementing the following code, the package could be created and the code ran even when there were no retained models:
+  
+  ```
+if (is.null(combined) || nrow(combined) == 0) {
+  return(data.frame(
+    dimension = integer(0),
+    predictors = character(0),
+    criterion = numeric(0),
+    gap = numeric(0),
+    stringsAsFactors = FALSE
+  ))
+}
 ```
 
 ## Section 6 
@@ -89,11 +89,11 @@ z2 <- Z[, 2]
 z3 <- Z[, 3]
 
 block_1    <- matrix(rep(z1, each = 4), nrow = n_samples, byrow = TRUE) +
-              matrix(rnorm(n_samples * 4, sd = sigma_x), nrow = n_samples, ncol = 4)
+  matrix(rnorm(n_samples * 4, sd = sigma_x), nrow = n_samples, ncol = 4)
 block_2    <- matrix(rep(z2, each = 4), nrow = n_samples, byrow = TRUE) +
-              matrix(rnorm(n_samples * 4, sd = sigma_x), nrow = n_samples, ncol = 4)
+  matrix(rnorm(n_samples * 4, sd = sigma_x), nrow = n_samples, ncol = 4)
 block_3    <- matrix(rep(z3, each = 4), nrow = n_samples, byrow = TRUE) +
-              matrix(rnorm(n_samples * 4, sd = sigma_x), nrow = n_samples, ncol = 4)
+  matrix(rnorm(n_samples * 4, sd = sigma_x), nrow = n_samples, ncol = 4)
 noise_vars <- matrix(rnorm(n_samples * 3), nrow = n_samples, ncol = 3)
 
 X <- cbind(block_1, block_2, block_3, noise_vars)
@@ -203,6 +203,7 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
 print(fit_df, row.names = FALSE)
 ```
 The data-generating mechanism creates a gaussian factor model based on predictors which are noisy realizations of latent signals. The outcome depends on these latent signals, not individual observed features. The latent signal layer includes 300 observations with three uncorrelated latent variables: $$ Z_1, Z_2, Z_3$$. There are three correlated predictor blocks that each contain 4 predictors generated about one latent factor and having independent measurement noise and one none-interchangable pure noise group in each block. There are 15 total predictors. Finally, the response mechanism uses latent linear mapping to generate a response from the latent signals and the irreducible outcome noise. 
+
 The blocks can be summarized as follows:
 ```{r three-blocks-summary}
 three_blocks_tbl <- data.frame(
@@ -300,11 +301,11 @@ run_spider <- function(X, y, max_dim = 10, beam_width = 10) {
   frontier <- list(character(0))
   history_rows <- list()
   all_retained <- list()
-
+  
   for (k in seq_len(max_dim)) {
     candidates <- list()
     seen_keys <- new.env(hash = TRUE, parent = emptyenv())
-
+    
     for (parent in frontier) {
       for (v in setdiff(pred_names, parent)) {
         cand <- sort(c(parent, v))
@@ -315,17 +316,17 @@ run_spider <- function(X, y, max_dim = 10, beam_width = 10) {
         }
       }
     }
-
+    
     aics <- vapply(candidates, `[[`, numeric(1), "aic")
     candidates <- candidates[order(aics)]
-
+    
     n_eval <- length(candidates)
     n_keep <- min(beam_width, n_eval)
     retained <- candidates[seq_len(n_keep)]
-
+    
     frontier <- lapply(retained, `[[`, "vars")
     all_retained <- c(all_retained, retained)
-
+    
     history_rows[[k]] <- data.frame(
       Dimension        = k,
       Evaluated        = n_eval,
@@ -335,7 +336,7 @@ run_spider <- function(X, y, max_dim = 10, beam_width = 10) {
       stringsAsFactors = FALSE
     )
   }
-
+  
   list(summary = bind_rows(history_rows), models = all_retained)
 }
 
@@ -355,17 +356,17 @@ rashomon_models <- rashomon_models[order(vapply(rashomon_models, `[[`, numeric(1
 eval_df <- lapply(seq_along(rashomon_models), function(idx) {
   m    <- rashomon_models[[idx]]
   cols <- m$vars
-
+  
   train_sub <- data.frame(Outstate = y_train, X_train[, cols, drop = FALSE], check.names = FALSE)
   test_sub  <- data.frame(X_test[, cols, drop = FALSE], check.names = FALSE)
-
+  
   rhs <- paste(sprintf("`%s`", cols), collapse = " + ")
   fml <- as.formula(paste("`Outstate` ~", rhs))
-
+  
   fit   <- lm(fml, data = train_sub)
   preds <- as.numeric(predict(fit, newdata = test_sub))
   rmse  <- sqrt(mean((y_test - preds)^2))
-
+  
   data.frame(
     Model_ID   = paste0("M", idx),
     Dimension  = m$dim,
@@ -485,15 +486,15 @@ comp_models <- comp_models[order(vapply(comp_models, `[[`, numeric(1), "aic"))]
 comp_df <- lapply(seq_along(comp_models), function(i) {
   m    <- comp_models[[i]]
   cols <- m$vars
-
+  
   train_sub <- data.frame(Outstate = y_train, X_train[, cols, drop = FALSE], check.names = FALSE)
   test_sub  <- data.frame(X_test[, cols, drop = FALSE], check.names = FALSE)
-
+  
   rhs   <- paste(sprintf("`%s`", cols), collapse = " + ")
   fit   <- lm(as.formula(paste("`Outstate` ~", rhs)), data = train_sub)
   preds <- as.numeric(predict(fit, newdata = test_sub))
   rmse  <- sqrt(mean((y_test - preds)^2))
-
+  
   delta_aic <- m$aic - best_aic
   tier <- if (delta_aic <= 2.0) {
     "Rashomon (dAIC <= 2)"
@@ -502,7 +503,7 @@ comp_df <- lapply(seq_along(comp_models), function(i) {
   } else {
     "Best at Dimension k"
   }
-
+  
   data.frame(
     Dimension = m$dim,
     Train_AIC = m$aic,
