@@ -388,12 +388,18 @@ reproducibility settings plus how many models were evaluated and kept
 for each dimension.</p>
 <p><code>plot.spider()</code> Plots the criterion distributions by the
 model dimension.</p>
-<p><code>summary.spider()</code><br />
-Also prints all metadata and reproducibility settings and shows the user
-dimension-by-dimension summary.</p>
+<p><code>summary.spider()</code> Also prints all metadata and
+reproducibility settings and shows the user dimension-by-dimension
+summary.</p>
 <p><code>extract.models()</code> Creates a data.frame that stores
 candidate or retained model summaries from objects with class
 “spider”.</p>
+<p><code>spider_rashomon()</code> This is a variant to the original
+algorithm that incorporates a criterion tolerance in the creation of a
+Rashomon set instead of solely using quantile retention.</p>
+<p><code>rashomon_set()</code> Creates a data frame that stores models
+in the Rashomon set using objects with the class “spider”. Must be used
+in conjunction with <code>spider_rashomon()</code>.</p>
 </div>
 <div id="package-documentation-design" class="section level2">
 <h2>Package Documentation &amp; Design</h2>
@@ -418,6 +424,13 @@ write up of AI usage can be found in <code>AI_USAGE.Rmd</code>.</p></li>
 <li><strong>Kenneth Lopez</strong> <a href="https://github.com/KennethSLopezAbraldes"><span class="citation">@KennethSLopezAbraldes</span></a></li>
 <li><strong>Mackenzie Benton</strong> <a href="https://github.com/mzb0235"><span class="citation">@mzb0235</span></a></li>
 </ul>
+<div id="division-of-labor" class="section level3">
+<h3>Division of Labor</h3>
+<p>Labor was divided evenly for this project, with each member
+completing two sections and splitting additional work. All members
+completed their portion of the assignment while also aiding in checking
+the parts of others.</p>
+</div>
 </div>
 </div>
 

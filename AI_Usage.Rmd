@@ -19,7 +19,7 @@ I acknowledge my use of AI tools, Google Gemini and Microsoft Copilot, in the pr
 
 **B. Smith:** [Claude](https://claude.ai/share/b8b3b52c-7113-476b-9149-415660e487dc)
 
-I acknowledge my use of the Claude AI tool in the preparation of this assignment. Claude was used in the following ways for this assignment: generation of shell code, brainstorming ideas for the Rashomon Variant code, and creation of practice data.
+I acknowledge my use of the Claude AI tool and the built-in RStudio Microsoft Copilot add-on in the preparation of this assignment. Claude was used in the following ways for this assignment: generation of pseudocode/shell code that was both checked and filled in by me, brainstorming ideas for the Rashomon Variant code, creation of practice data, explaining/clearing up algorithm setup or instructions, and debugging. The Microsoft Copilot add-on was used to assist with debugging. I reviewed, edited, and checked all AI-generated outputs. Written discussion and interpretations are my own work.
 
 # Examples of AI suggestion testing
 

@@ -43,6 +43,12 @@ Also prints all metadata and reproducibility settings and shows the user dimensi
 `extract.models()` 
 Creates a data.frame that stores candidate or retained model summaries from objects with class "spider".  
 
+`spider_rashomon()`
+This is a variant to the original algorithm that incorporates a criterion tolerance in the creation of a Rashomon set instead of solely using quantile retention.
+
+`rashomon_set()`
+Creates a data frame that stores models in the Rashomon set using objects with the class "spider". Must be used in conjunction with `spider_rashomon()`.
+
 
 ## Package Documentation & Design
 
@@ -59,3 +65,6 @@ Creates a data.frame that stores candidate or retained model summaries from obje
 - **Bria Smith** [@briacodesinR](https://github.com/briacodesinR)
 - **Kenneth Lopez** [@KennethSLopezAbraldes](https://github.com/KennethSLopezAbraldes)
 - **Mackenzie Benton** [@mzb0235](https://github.com/mzb0235)
+
+### Division of Labor
+Labor was divided evenly for this project, with each member completing two sections and splitting additional work. All members completed their portion of the assignment while also aiding in checking the parts of others.

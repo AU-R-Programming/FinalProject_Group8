@@ -359,7 +359,7 @@ display: none;
 
 <div id="ai-chat-links" class="section level1">
 <h1>AI Chat Links</h1>
-<p><em>M. Benton:</em> <a href="https://share.gemini.google/tVeSzPtyQgDb">Gemini</a> and <a href="https://copilot.cloud.microsoft/chat/share/eyJzaGFyZUlkIjoiYTAyYzM2NjItMWE2Mi00Zjc3LTg2MjYtYzVlNjk2NTRmZWJkIiwiY29udmVyc2F0aW9uSWQiOiI5ZTMwOTliNy02MGFmLTQwOGUtOTQ0Yy00MTA0OWJhMWFmMjIifQ%3D%3D">Copilot</a></p>
+<p><strong>M. Benton:</strong> <a href="https://share.gemini.google/tVeSzPtyQgDb">Gemini</a> and <a href="https://copilot.cloud.microsoft/chat/share/eyJzaGFyZUlkIjoiYTAyYzM2NjItMWE2Mi00Zjc3LTg2MjYtYzVlNjk2NTRmZWJkIiwiY29udmVyc2F0aW9uSWQiOiI5ZTMwOTliNy02MGFmLTQwOGUtOTQ0Yy00MTA0OWJhMWFmMjIifQ%3D%3D">Copilot</a></p>
 <p>I acknowledge my use of AI tools, Google Gemini and Microsoft
 Copilot, in the preparation of this assignment. While writing
 <code>spider()</code>, sections of the pseudocode provided by the
@@ -370,12 +370,17 @@ requirements were met and not forgotten, and explaining some of why the
 algorithm needed to be set up as it was. The AI generated outputs were
 reviewed, edited, and checked by me and all written discussion and
 interpretations are my own work.</p>
-<p><em>K. Lopez:</em></p>
-<p><em>B. Smith:</em> <a href="https://claude.ai/share/b8b3b52c-7113-476b-9149-415660e487dc">Claude</a></p>
-<p>I acknowledge my use of the Claude AI tool in the preparation of this
-assignment. Claude was used in the following ways for this assignment:
-generation of shell code, brainstorming ideas for the Rashomon Variant
-code, and creation of practice data.</p>
+<p><strong>K. Lopez:</strong></p>
+<p><strong>B. Smith:</strong> <a href="https://claude.ai/share/b8b3b52c-7113-476b-9149-415660e487dc">Claude</a></p>
+<p>I acknowledge my use of the Claude AI tool and the built-in RStudio
+Microsoft Copilot add-on in the preparation of this assignment. Claude
+was used in the following ways for this assignment: generation of
+pseudocode/shell code that was both checked and filled in by me,
+brainstorming ideas for the Rashomon Variant code, creation of practice
+data, explaining/clearing up algorithm setup or instructions, and
+debugging. The Microsoft Copilot add-on was used to assist with
+debugging. I reviewed, edited, and checked all AI-generated outputs.
+Written discussion and interpretations are my own work.</p>
 </div>
 <div id="examples-of-ai-suggestion-testing" class="section level1">
 <h1>Examples of AI suggestion testing</h1>
@@ -445,7 +450,8 @@ passed (see below).</p>
   seed = 123,
   m = NULL
 )</code></pre>
-<pre><code>## Error in spider(y = y, X = X, p_max = 3, q = 0.5, seed = 123, m = NULL): could not find function &quot;spider&quot;</code></pre>
+<pre><code>## Error in `spider()`:
+## ! could not find function &quot;spider&quot;</code></pre>
 <pre class="r"><code>result4 &lt;- spider(
   y = y,
   X = X,
@@ -454,13 +460,15 @@ passed (see below).</p>
   seed = 456,
   m = NULL
 )</code></pre>
-<pre><code>## Error in spider(y = y, X = X, p_max = 3, q = 0.5, seed = 456, m = NULL): could not find function &quot;spider&quot;</code></pre>
+<pre><code>## Error in `spider()`:
+## ! could not find function &quot;spider&quot;</code></pre>
 <pre class="r"><code>if (!identical(result3, result4)) {
   stop(&quot;Changing the seed changed results when no random sampling occurred.&quot;)
 } else {
   print(&quot;Pass&quot;)
 }</code></pre>
-<pre><code>## Error: object &#39;result3&#39; not found</code></pre>
+<pre><code>## Error:
+## ! object &#39;result3&#39; not found</code></pre>
 <p>The purpose of this test was to double check that different seeds do
 not impact the default portions of the SPIDER algorithm when no random
 sampling occurs. Since in both <code>result3</code> and
