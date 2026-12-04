@@ -369,8 +369,55 @@ GitHub with:</p>
 <pre class="r"><code># install.packages(&quot;remotes&quot;)
 remotes::install_github(&quot;AU-R-Programming/FinalProject_Group8&quot;)</code></pre>
 </div>
-<div id="section" class="section level2">
-<h2></h2>
+<div id="example-usage" class="section level2">
+<h2>Example Usage</h2>
+<pre class="r"><code>library(spider)
+
+X &lt;- as.matrix(mtcars[, setdiff(names(mtcars), &quot;mpg&quot;)])
+y &lt;- mtcars$mpg
+
+fit &lt;- spider(X = X, y = y, p_max = 3)
+fit
+summary(fit)</code></pre>
+<p><em>Example provided by Google Gemini</em></p>
+</div>
+<div id="other-functions-in-package" class="section level2">
+<h2>Other Functions in Package</h2>
+<p><code>print.spider()</code> Shows the user the metadata and
+reproducibility settings plus how many models were evaluated and kept
+for each dimension.</p>
+<p><code>plot.spider()</code> Plots the criterion distributions by the
+model dimension.</p>
+<p><code>summary.spider()</code><br />
+Also prints all metadata and reproducibility settings and shows the user
+dimension-by-dimension summary.</p>
+<p><code>extract.models()</code> Creates a data.frame that stores
+candidate or retained model summaries from objects with class
+“spider”.</p>
+</div>
+<div id="package-documentation-design" class="section level2">
+<h2>Package Documentation &amp; Design</h2>
+<ul>
+<li><p>For an in-depth algorithm walk through that includes data
+structures, invariants, and stopping behavior, refer to
+<code>DESIGN.Rmd</code>.</p></li>
+<li><p>Documentation for the functions is available through the help
+pages in the package. For example:</p>
+<ul>
+<li><code>?spider()</code></li>
+<li><code>print.spider()</code></li>
+</ul></li>
+<li><p>AI tools were used during the development of this package. A full
+write up of AI usage can be found in <code>AI_USAGE.Rmd</code>.</p></li>
+</ul>
+</div>
+<div id="authors" class="section level2">
+<h2>Authors</h2>
+<ul>
+<li><strong>Bria Smith</strong> <a href="https://github.com/briacodesinR"><span class="citation">@briacodesinR</span></a></li>
+<li><strong>Kenneth Lopez</strong> <a href="https://github.com/KennethSLopezAbraldes"><span class="citation">@KennethSLopezAbraldes</span></a></li>
+<li><strong>Mackenzie Benton</strong> <a href="https://github.com/mzb0235"><span class="citation">@mzb0235</span></a></li>
+</ul>
 </div>
 </div>
 

@@ -8,7 +8,6 @@ user provides.
 
 ## Installation 
 
-
 You can install the development version of `spider` from GitHub with:
 
 ```r
@@ -16,5 +15,47 @@ You can install the development version of `spider` from GitHub with:
 remotes::install_github("AU-R-Programming/FinalProject_Group8")
 ```
 
-## 
+## Example Usage 
 
+```r
+library(spider)
+
+X <- as.matrix(mtcars[, setdiff(names(mtcars), "mpg")])
+y <- mtcars$mpg
+
+fit <- spider(X = X, y = y, p_max = 3)
+fit
+summary(fit)
+```
+*Example provided by Google Gemini*
+
+## Other Functions in Package
+
+`print.spider()` 
+Shows the user the metadata and reproducibility settings plus how many models were evaluated and kept for each dimension. 
+
+`plot.spider()` 
+Plots the criterion distributions by the model dimension.  
+
+`summary.spider()`
+Also prints all metadata and reproducibility settings and shows the user dimension-by-dimension summary.  
+
+`extract.models()` 
+Creates a data.frame that stores candidate or retained model summaries from objects with class "spider".  
+
+
+## Package Documentation & Design
+
+- For an in-depth algorithm walk through that includes data structures, invariants, and stopping behavior, refer to `DESIGN.Rmd`.  
+
+- Documentation for the functions is available through the help pages in the package. For example:   
+  - `?spider()`
+  - `print.spider()`      
+  
+- AI tools were used during the development of this package. A full write up of AI usage can be found in `AI_USAGE.Rmd`. 
+
+## Authors 
+
+- **Bria Smith** [@briacodesinR](https://github.com/briacodesinR)
+- **Kenneth Lopez** [@KennethSLopezAbraldes](https://github.com/KennethSLopezAbraldes)
+- **Mackenzie Benton** [@mzb0235](https://github.com/mzb0235)
