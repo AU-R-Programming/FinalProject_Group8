@@ -42,6 +42,34 @@ When `p_max = 1`, the SPIDER algorithm should only loop through the "Dimension 1
 
 Fixed it by putting the entire "Dimensions 2 - p_max" in an `if` statement that checks if p_max is greater than or equal to 2. 
 
+# Bug Reporting (Section 7)
+
+``` While creating the `rashomon_set` function, the following error occurred when creating the package:
+
+"Error in data.frame(
+  dimension = d,
+  predictors = apply(
+    object$group[[d]][object$selected_group[[d]], , drop = FALSE],
+    ...
+  ),
+  criterion = object$criteria[[d]][object$selected_group[[d]]]
+) :
+  arguments imply differing number of rows: 1, 0"
+```
+This error occurreed because the algorithm was trying to create a dataframe with 0 rows, and I did not have a check in place to see if there were no retained models. This was fixed by adding a check that would make an empty dataframe if there were no retained models. The code for the fix is as follows:
+
+```
+  if (is.null(combined) || nrow(combined) == 0) {
+    return(data.frame(
+      dimension = integer(0),
+      predictors = character(0),
+      criterion = numeric(0),
+      gap = numeric(0),
+      stringsAsFactors = FALSE
+    ))
+  }
+```
+
 ## Section 6 
 The code to create a repoducable gaussian is as follows:
 ```{r}
