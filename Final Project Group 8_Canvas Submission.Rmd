@@ -25,6 +25,7 @@ You can install the development version of `spider` from GitHub with:
 ```{r, eval=FALSE}
 # install.packages("remotes")
 remotes::install_github("AU-R-Programming/FinalProject_Group8/spider")
+
 ```
 
 
@@ -588,7 +589,6 @@ global_delta  <- 2                 # final Delta-AIC tolerance (a separate choic
 The class of the original algorithm is `spider`, while the class of the Rashomon variant is `spider` and `spider_rashomon`. The use of two classes for the Rashomon variant allows for S3 dispatch functions under the `spider` class to still work. The other main difference between the outputs of the two algorithms is that `selected_group` and `thresholds` are different between the two algorithms, since the Rashomon variant uses a global AIC filter instead of the dimension-specific tolerance. Because the Rashomon variant uses the global AIC filter, more models are retained than the original algorithm.
 ```{r, eval=FALSE}
 original_alg <- spider(y = y, X = X, p_max = p_max, q = q, m = m, seed = seed, quantile_type = quantile_type)
-
 rashomon_alg <- spider_rashomon(y = y, X = X, p_max = p_max, q = q, m = m, seed = seed, quantile_type = quantile_type, delta = delta)
 
 ```
@@ -596,10 +596,9 @@ rashomon_alg <- spider_rashomon(y = y, X = X, p_max = p_max, q = q, m = m, seed 
 ```{r summary tables, echo = FALSE}
 library(knitr)
 
-# fits and settings (from your variables block)
 original_alg <- spider(y = y, X = X, p_max = p_max, q = q, m = m, seed = seed, quantile_type = quantile_type)
-
 rashomon_alg <- spider_rashomon(y = y, X = X, p_max = p_max, q = q, m = m, seed = seed, quantile_type = quantile_type, delta = delta)
+
 # one row per completed dimension
 summarize_fit <- function(fit) {
   depth  <- fit$meta$completed_depth
@@ -682,7 +681,7 @@ if (is.null(combined) || nrow(combined) == 0) {
 ```
 # Limitations 
 
-
+When running devtools::check, there were no errors or warnings, but there were 2 notes. The first note was that the package was unable to verify current time. This is a limitation of the package, but it doesn't affect the overall functioning of the package. The second note was that the package checked for unstated dependencies in vignettes, and that the `scales` package was not listed as a dependency. To fix this, we added the `scales` package to the DESCRIPTION file. Once this was corrected and `devtools::check` was run again, there were no errors, warnings, or notes.
 
 # Division of Labor Statement 
 
