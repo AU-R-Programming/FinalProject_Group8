@@ -593,7 +593,7 @@ rashomon_alg <- spider_rashomon(y = y, X = X, p_max = p_max, q = q, m = m, seed 
 
 ```
 
-```{r, echo = FALSE}
+```{r summary tables, echo = FALSE}
 library(knitr)
 
 # fits and settings (from your variables block)
