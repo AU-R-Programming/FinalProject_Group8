@@ -140,7 +140,7 @@ spider_rashomon <- function(
   cmin_1 <- min(criteria[[1]], na.rm = TRUE)
 
   tol_cutoff[1] <- (cmin_1 + delta_1) # Establishes the tolerance cutoff for the first dimension (Removed <= bc it returns a logical (TRUE/FALSE) instead of the numeric cutoff  )
-  selected_group[[1]] <- which(criteria[[1]] <= tol_cutoff)
+  selected_group[[1]] <- which(criteria[[1]] <= tol_cutoff[[1]])
 
   # Dimensions 2 - p_max
 
