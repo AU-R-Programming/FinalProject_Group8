@@ -227,6 +227,94 @@ The last thing in this block is to make sure store the largest number of dimensi
 }
 ```
 
+## Required return components
+
+Per the assignment instructions, there are 6 components the return object must contain: `group`, `criteria`, `selected_group`, `id_screening`, `thresholds`, and `meta`. This section is where we set up that return object that holds those components. 
+
+`setings` was set up as a list that can show the specific argument values the user set. `reproducibility` also stores user provided arguments but these settings are grouped together because this is what you would need to make sure that you could reproduce the results of the algorithm later. These two user provided argument lists were separated to help make the `summary.spider` function return make more sense. `meta` is another list that stores all of the user settings, how many dimensions the algorithm went through (`competed_depth`), why the algorithm stopped (`stopping_reason`), what the warning messages were (`warnings`), and what the reproducibility setting supplied by the user were. 
+
+Finally all the created components were finally stored in a list called `results` which is all the stuff the user will see after running `spider` because the last line is a `return` statement for `results`. The class of `results` was set to "spider" so that when the user calls the other functions in the package such as `plot.spider` and `print.spider` to work due to S3 method dispatch. 
+```{r, eval=FALSE}
+
+settings = list(
+    p_max = p_max,
+    q = q,
+    m = m,
+    family = family
+  )
+  
+  reproducibility  <- list(seed = seed,
+                          quantile_type = quantile_type)
+  
+  meta = list(settings = settings,
+              completed_depth = completed_depth,
+              stopping_reason = stopping_reason, 
+              warnings = warnings, 
+              reproducibility  = reproducibility 
+              )
+
+  results <- list(
+    group = group, 
+    criteria = criteria, 
+    selected_group = selected_group, 
+    id_screening = id_screening, 
+    thresholds = threshold, 
+    meta = meta
+  )
+  
+  class(results) <- "spider"
+  return(results)
+}
+
+```
+
+# Data Structures 
+
+```{r, echo=FALSE}
+
+knitr::kable(
+  data.frame(
+    Object = c("`group`",
+               "`criteria`",
+               "`selected_group`",
+               "`threshold`",
+               "`id_screening`",
+               "`meta`"),
+  
+    `What it Stores` = c(
+      "the predictor combinations that were tested",
+      "AIC values",
+      "surviving models after testing",
+      "the score needed for a model to survive", 
+      "the indicies of predictors that passed the Dimension 1 loop",
+      "stores the infomration about the alghorthim after a run (does not contain anything about the predictors and   models)"
+    )
+  ),
+  align = c("l", "l")
+)
+
+```
+
+## Invariant 
+
+Invariant rules that the variables must follow: 
+
+- Predictors must remain sorted to avoid duplicate models (`order()`) and when duplicates are found they must be removed (`unique()`)
+- Child models cannot contain take predictors from `id_screening` that are already held in `parent` (`setdiff()`) to avoid duplicates
+- Only finite criterion values can be used in the algorithm (`is.finite`)
+- Matrix dimensions must be preserved in `parents` even when `group[[d - 1]]` has one row survive (`drop=FALSE`)
+
+
+## Stopping conditions 
+
+The algorithm has the following stopping conditions: 
+
+- If `parents` has 0 rows then the algorithm will stop and tell the user "no retained parents".
+- If `children` has a 0 length, the algorithm will stop and tell the user "No child rows exist".
+- If `finite_scores` has a 0 length, the algorithm will stop and tell the user "No finite scores.". 
+- If `selected_group[[d]]` has a 0 length, the algorithm will stop and tell the user "No models were retained.". 
+- If the algorithm is able to loop all the way through, the user will be told "reached p_max". 
+
 # Rashomon Variant to Spider Algorithm
 
 The Rashomon Variant code has a few slight differences when compared to the original Spider algorithm. The purpose of the Rashomon variant is to retain more models by using a global AIC filter instead of a dimension-specific tolerance by supplementing quantile retention with a set criterion tolerance. 
@@ -309,100 +397,12 @@ To begin dimension 1 of the variance, we define `p` as the number of columns in 
   group[[1]] <- matrix(1:p, ncol = 1)
   criteria[[1]] <- numeric(p)
 
-## Required return components
-
-Per the assignment instructions, there are 6 components the return object must contain: `group`, `criteria`, `selected_group`, `id_screening`, `thresholds`, and `meta`. This section is where we set up that return object that holds those components. 
-
-`setings` was set up as a list that can show the specific argument values the user set. `reproducibility` also stores user provided arguments but these settings are grouped together because this is what you would need to make sure that you could reproduce the results of the algorithm later. These two user provided argument lists were separated to help make the `summary.spider` function return make more sense. `meta` is another list that stores all of the user settings, how many dimensions the algorithm went through (`competed_depth`), why the algorithm stopped (`stopping_reason`), what the warning messages were (`warnings`), and what the reproducibility setting supplied by the user were. 
-
-Finally all the created components were finally stored in a list called `results` which is all the stuff the user will see after running `spider` because the last line is a `return` statement for `results`. The class of `results` was set to "spider" so that when the user calls the other functions in the package such as `plot.spider` and `print.spider` to work due to S3 method dispatch. 
-```{r, eval=FALSE}
-
-settings = list(
-    p_max = p_max,
-    q = q,
-    m = m,
-    family = family
-  )
-  
-  reproducibility  <- list(seed = seed,
-                          quantile_type = quantile_type)
-  
-  meta = list(settings = settings,
-              completed_depth = completed_depth,
-              stopping_reason = stopping_reason, 
-              warnings = warnings, 
-              reproducibility  = reproducibility 
-              )
-
-  results <- list(
-    group = group, 
-    criteria = criteria, 
-    selected_group = selected_group, 
-    id_screening = id_screening, 
-    thresholds = threshold, 
-    meta = meta
-  )
-  
-  class(results) <- "spider"
-  return(results)
-}
-
-```
-
-# Data Structures 
-
-```{r, echo=FALSE}
-
-knitr::kable(
-  data.frame(
-    Object = c("`group`",
-               "`criteria`",
-               "`selected_group`",
-               "`threshold`",
-               "`id_screening`",
-               "`meta`"),
-  
-    `What it Stores` = c(
-      "the predictor combinations that were tested",
-      "AIC values",
-      "surviving models after testing",
-      "the score needed for a model to survive", 
-      "the indicies of predictors that passed the Dimension 1 loop",
-      "stores the infomration about the alghorthim after a run (does not contain anything about the predictors and   models)"
-    )
-  ),
-  align = c("l", "l")
-)
-
-```
-
-# Invariant 
-
-Invariant rules that the variables must follow: 
-
-- Predictors must remain sorted to avoid duplicate models (`order()`) and when duplicates are found they must be removed (`unique()`)
-- Child models cannot contain take predictors from `id_screening` that are already held in `parent` (`setdiff()`) to avoid duplicates
-- Only finite criterion values can be used in the algorithm (`is.finite`)
-- Matrix dimensions must be preserved in `parents` even when `group[[d - 1]]` has one row survive (`drop=FALSE`)
-
-
-# Stopping conditions 
-
-The algorithm has the following stopping conditions: 
-
-- If `parents` has 0 rows then the algorithm will stop and tell the user "no retained parents".
-- If `children` has a 0 length, the algorithm will stop and tell the user "No child rows exist".
-- If `finite_scores` has a 0 length, the algorithm will stop and tell the user "No finite scores.". 
-- If `selected_group[[d]]` has a 0 length, the algorithm will stop and tell the user "No models were retained.". 
-- If the algorithm is able to loop all the way through, the user will be told "reached p_max". 
-
 
 ```
 
 ## Singleton Models for Rashomon Variant
 
-The singleton models for the Rashomon variant are similar to the original algorithm, with a few differences. Of course, the for loop is still testing every predictor, calculating and saving the evaluation criteria, and creating the `selected_group` and `id_screening` variables. However, the `finite_scores_1` variable allows us to ensure we're only using finite variables across dimensions 1 and 2. The t
+The singleton models for the Rashomon variant are similar to the original algorithm, with a few differences. The for loop is still testing every predictor, calculating and saving the evaluation criteria, and creating the `selected_group` and `id_screening` variables. However, the `finite_scores_1` variable allows us to ensure we're only using finite variables across dimensions 1 and 2. The tolerance cutoff (`tol_cutoff`) for dimension 1 is established using the minimum value of the criteria and the first value of the `delta` vector. The `selected_group` variable includes all models that meet the tolerance cutoff. The `delta_1` and `cmin_1` variables were created to calculate the tolerance cutoff for dimension 1 and the minimum value of the criteria, respectively.
 ```{r, eval=FALSE}
 
 for (j in 1:p) {
@@ -424,6 +424,11 @@ for (j in 1:p) {
 ```
 
 ## Multi-dimensional Models for Rashomon Variant
+
+### Part 1
+
+Much of the code for the multidimensional models for the Rashomon variant is similar to that of the original algorithm, and therefore serves the same purpose. In the code below, we are checking to see if `p_max` is greater than or equal to 2. If it is, our data loops through the dimension 2 for loop. The `parents` variable stores models that satisfy the requirements of the previous dimension, and the `drop=FALSE` argument preserves the data as a matrix regardless of the number of rows. If no parent models are retained, the loop is stopped and the user is notified with the `stopping_reason`.
+
 ```{r, eval=FALSE}
 # Dimensions 2 - p_max
 
@@ -437,8 +442,17 @@ for (j in 1:p) {
         break
 
       }
-      children <- list()
 
+
+```
+
+### Part 2
+
+The code below is also the same as for the original algorithm, therefore maintaining the same purpose and function. The `children` variable creates a list of all the parent models that survived the previous dimension, and the `addable` variable shows the predictors that can be added to the parent model. This code chunk loops through the `parents` and `addable` variables to create the `child` models, which are then sorted and stored in the `children` list.
+
+```{r, eval=FALSE}
+
+children <- list()
       for(i in 1:nrow(parents)){
 
         parent <- parents[i, ]
@@ -452,6 +466,14 @@ for (j in 1:p) {
         }
 
       }
+```
+
+## Part 3
+
+This chunk is also the same as the original algorithm, and still serves the same purpose and function.
+
+```{r, eval=FALSE}
+
 
       if (length(children) == 0) {
         stopping_reason <- "No child rows exist"
@@ -460,7 +482,6 @@ for (j in 1:p) {
 
       children <- do.call(rbind, children) #[@gfg_list_to_matrix]
       children <- unique(children) #[@datanovia_remove_duplicates_r]
-
 
 
       if (!is.null(m) && nrow(children) > m){
@@ -472,6 +493,13 @@ for (j in 1:p) {
         sampled_rows <- sample(1:nrow(children), size = m, replace = FALSE)
         children <- children[sampled_rows, , drop = FALSE]
       }
+```
+
+### Part 4
+
+This chunk also has not changed from the original function, and still serves the same purpose and function.
+
+```{r, eval=FALSE}
 
       group[[d]] <- children
 
@@ -484,9 +512,15 @@ for (j in 1:p) {
         criteria[[d]][r] <- eval_func(model)
       }
 
-      finite_scores <- criteria[[d]][is.finite(criteria[[d]])] #[@r_is_finite]
+```      
 
-      if (length(finite_scores) == 0) {
+### Part 5
+
+```{r, eval=FALSE}
+
+  finite_scores <- criteria[[d]][is.finite(criteria[[d]])] #[@r_is_finite]
+
+  if (length(finite_scores) == 0) {
         stopping_reason <- "No finite scores."
         break
       }
@@ -502,8 +536,107 @@ for (j in 1:p) {
       completed_depth <- d
     }
   }
+
+```
+
+### Part 6
+
+This 
+
+```{r, eval=FALSE}
+ thresholds <- threshold[seq_len(completed_depth)]
+  tol_cutoff <- tol_cutoff[seq_len(completed_depth)]
+
+  settings = list(
+    p_max = p_max,
+    q = q,
+    m = m,
+    family = family,
+    delta = delta
+  )
+
+  reproducibility  <- list(seed = seed,
+                           quantile_type = quantile_type)
+
+  meta = list(settings = settings,
+              completed_depth = completed_depth,
+              stopping_reason = stopping_reason,
+              warnings = warnings,
+              reproducibility  = reproducibility
+  )
+
+  results <- list(
+    group = group,
+    criteria = criteria,
+    selected_group = selected_group,
+    id_screening = id_screening,
+    thresholds = thresholds,
+    tol_cutoff = tol_cutoff,
+    meta = meta
+  )
+
+  class(results) <- c("spider","spider_rashomon")
+  return(results)
+}
+```
+
+### Part 7 - Building a Rashomon Set and Filter
+
+
+```{r, eval=FALSE}
+rashomon_set <- function(object, delta){
+  if (!inherits(object, "spider")) {
+    stop("Input results must be of class 'spider'")
+  }
+  if (length(delta) != 1 || !is.finite(delta)) {
+    stop("Delta must be a single numeric value")
+  }
+  if (delta < 0) {
+    stop("Delta must be a non-negative value")
+  }
+
+  depth <- object$meta$completed_depth
+  pieces <- vector("list", length = depth)
+  for (d in seq_len(depth)) {
+
+    idx <- object$selected_group[[d]]
+    if (length(idx) == 0) {
+      next
+    }
+
+    pieces[[d]] <- data.frame(
+      dimension = d,
+      predictors = apply(object$group[[d]][object$selected_group[[d]], , drop = FALSE], 1, paste, collapse = ", "),
+      criterion = object$criteria[[d]][object$selected_group[[d]]],
+      stringsAsFactors = FALSE
+    )
+
+  }
+  combined <- do.call(rbind, pieces)
+
+# added this if statement to help in cases where no models were retained and combined is empty.
+  if (is.null(combined) || nrow(combined) == 0) {
+    return(data.frame(
+      dimension = integer(0),
+      predictors = character(0),
+      criterion = numeric(0),
+      gap = numeric(0),
+      stringsAsFactors = FALSE
+    ))
+  }
+
+  pooled <- combined[is.finite(combined$criterion), , drop = FALSE]
+  global_min <- min(pooled$criterion)
+  pooled$gap <- pooled$criterion - global_min
+
+  out <- pooled[pooled$gap <= delta, , drop = FALSE]
+  out <- out[order(out$criterion), , drop = FALSE]
+  rownames(out) <- NULL
+  return(out)
+}
 ```
 
 
 ##
+
 # References
