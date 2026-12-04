@@ -44,7 +44,8 @@ Fixed it by putting the entire "Dimensions 2 - p_max" in an `if` statement that 
 
 # Bug Reporting (Section 7)
 
-``` While creating the `rashomon_set` function, the following error occurred when creating the package:
+While creating the `rashomon_set` function, the following error occurred when creating the package:
+``` 
 
 "Error in data.frame(
   dimension = d,
@@ -55,8 +56,9 @@ Fixed it by putting the entire "Dimensions 2 - p_max" in an `if` statement that 
   criterion = object$criteria[[d]][object$selected_group[[d]]]
 ) :
   arguments imply differing number of rows: 1, 0"
+  
 ```
-This error occurreed because the algorithm was trying to create a dataframe with 0 rows, and I did not have a check in place to see if there were no retained models. This was fixed by adding a check that would make an empty dataframe if there were no retained models. The code for the fix is as follows:
+This error occurreed because the algorithm was trying to create a dataframe with 0 rows, and I did not have a check in place to see if there were no retained models. This was fixed by adding a check that would make an empty dataframe if there were no retained models. After implementing the following code, the package could be created and the code ran even when there were no retained models:
 
 ```
   if (is.null(combined) || nrow(combined) == 0) {
