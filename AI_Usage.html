@@ -11,7 +11,7 @@
 
 <meta name="author" content="Bria Smith, Kenneth Lopez, Mackenzie Benton" />
 
-<meta name="date" content="2026-11-27" />
+<meta name="date" content="2026-12-03" />
 
 <title>AI_Usage</title>
 
@@ -352,16 +352,30 @@ display: none;
 
 <h1 class="title toc-ignore">AI_Usage</h1>
 <h4 class="author">Bria Smith, Kenneth Lopez, Mackenzie Benton</h4>
-<h4 class="date">2026-11-27</h4>
+<h4 class="date">2026-12-03</h4>
 
 </div>
 
 
 <div id="ai-chat-links" class="section level1">
 <h1>AI Chat Links</h1>
-<p>M. Benton: <a href="https://share.gemini.google/G3j04TlZPYJu">Gemini</a></p>
-<p>K. Lopez:</p>
-<p>B. Smith:</p>
+<p><em>M. Benton:</em> <a href="https://share.gemini.google/tVeSzPtyQgDb">Gemini</a> and <a href="https://copilot.cloud.microsoft/chat/share/eyJzaGFyZUlkIjoiYTAyYzM2NjItMWE2Mi00Zjc3LTg2MjYtYzVlNjk2NTRmZWJkIiwiY29udmVyc2F0aW9uSWQiOiI5ZTMwOTliNy02MGFmLTQwOGUtOTQ0Yy00MTA0OWJhMWFmMjIifQ%3D%3D">Copilot</a></p>
+<p>I acknowledge my use of AI tools, Google Gemini and Microsoft
+Copilot, in the preparation of this assignment. While writing
+<code>spider()</code>, sections of the pseudocode provided by the
+assignment were input into AI to generate the code structure and loop
+shells as a template that I completed myself. AI tools were also used
+for error messages/debugging, checking to ensure all assignment
+requirements were met and not forgotten, and explaining some of why the
+algorithm needed to be set up as it was. The AI generated outputs were
+reviewed, edited, and checked by me and all written discussion and
+interpretations are my own work.</p>
+<p><em>K. Lopez:</em></p>
+<p><em>B. Smith:</em> <a href="https://claude.ai/share/b8b3b52c-7113-476b-9149-415660e487dc">Claude</a></p>
+<p>I acknowledge my use of the Claude AI tool in the preparation of this
+assignment. Claude was used in the following ways for this assignment:
+generation of shell code, brainstorming ideas for the Rashomon Variant
+code, and creation of practice data.</p>
 </div>
 <div id="examples-of-ai-suggestion-testing" class="section level1">
 <h1>Examples of AI suggestion testing</h1>
@@ -410,6 +424,151 @@ Copilot suggested to use <code>sort(child)</code>. This would of course
 work, but since we are using a lot of loops for an unknown amount of
 iterations, I think it would be better to use <code>order</code>, which
 is what I did <code>child &lt;- child[order(child)]</code>.</p>
+</div>
+<div id="example-4---verifying-the-function-works" class="section level2">
+<h2>Example 4 - Verifying the function works</h2>
+<p><em>Benton</em> - While trying to test #8 and #9 in section 5, I
+struggled to work through the shell that Copilot provided and ended up
+getting a lot of help writing that code. When I began testing it there
+were a couple issues. First, Copilot provided the test objects which had
+<code>...</code> as placeholders. I thought that made sense as
+<code>...</code> is how we set arguments in the function. But after a
+couple of errors, I realized that <code>...</code> is only used while
+building the function so that the user can input their own arguments.
+After fixing my testing objects I was getting errors that “should have”
+passed (see below).</p>
+<pre class="r"><code>result3 &lt;- spider(
+  y = y,
+  X = X,
+  p_max = 3,
+  q = 0.5,
+  seed = 123,
+  m = NULL
+)</code></pre>
+<pre><code>## Error in spider(y = y, X = X, p_max = 3, q = 0.5, seed = 123, m = NULL): could not find function &quot;spider&quot;</code></pre>
+<pre class="r"><code>result4 &lt;- spider(
+  y = y,
+  X = X,
+  p_max = 3,
+  q = 0.5,
+  seed = 456,
+  m = NULL
+)</code></pre>
+<pre><code>## Error in spider(y = y, X = X, p_max = 3, q = 0.5, seed = 456, m = NULL): could not find function &quot;spider&quot;</code></pre>
+<pre class="r"><code>if (!identical(result3, result4)) {
+  stop(&quot;Changing the seed changed results when no random sampling occurred.&quot;)
+} else {
+  print(&quot;Pass&quot;)
+}</code></pre>
+<pre><code>## Error: object &#39;result3&#39; not found</code></pre>
+<p>The purpose of this test was to double check that different seeds do
+not impact the default portions of the SPIDER algorithm when no random
+sampling occurs. Since in both <code>result3</code> and
+<code>result4</code> <code>m = NULL</code>, no random sampling is
+occurring, therefore we want this test to pass because both testing
+objects should produce the same models even with different seeds.
+However, this provided code <code>!identical(result3, result4)</code>
+was showing us the <code>stop()</code> message. This is because that
+line is checking that every single part of those testing objects are
+identical, which will not be the case because the seeds are different.
+This was fixed by checking for specific results (group, criteria, and
+selected_group) within the function.</p>
+</div>
+<div id="example-5---bug-identification" class="section level2">
+<h2>Example 5 - Bug Identification</h2>
+<p><em>Benton</em> - I have been having Copilot sometimes create the
+shell for a section so that I can make sure that I get all of the main
+parts while still writing my own code. To test #12 in Section 5 it
+provided me the following shell:</p>
+<pre class="r"><code>tied_result &lt;- spider(
+  ...
+)
+
+for(d in seq_along(tied_result$criteria)) {
+
+    if(is.null(tied_result$criteria[[d]])) {
+        next
+    }
+
+    # rows tied at the threshold
+
+    tied_rows &lt;- ...
+
+    # were those rows retained?
+
+    retained_rows &lt;- ...
+
+    if(...) {
+
+        stop(&quot;Tied criterion values did not follow the retention rule.&quot;)
+
+    }
+
+}</code></pre>
+<p>To create <code>tied_results</code>, I just copied another set of
+test parameters from earlier in this section
+<code>tied_result &lt;- spider(y = y, X = X, p_max = 1, q = 0.5, seed = 123, m = NULL)</code>.
+Before I could even start the rest of the shell, trying to run
+<code>tied_results</code> resulted in an error that identified a major
+indexing bug in the SPIDER algorithm. See the vignette for the full bug
+report.</p>
+</div>
+<div id="example-6---verifying-the-rashomon-variant-code-works-and-bug-identification" class="section level2">
+<h2>Example 6 - Verifying the Rashomon Variant Code works and Bug
+Identification</h2>
+<p><em>Smith</em> - For the majority of the Rashomon Variant code, it
+required me to have an understanding of the base algorithm and I was
+able to use it as a skeleton for the variant code. To complete this
+code, however, I used Claude to create shell codes to ensure the major
+sections of the code were correct. To verify that the entirety of the
+Rashomon Spider Variant function and code worked, I used Claude to
+create simulated data that I could use to test the functions. The code
+is as follows:</p>
+<pre class="r"><code># ---- data ----
+set.seed(2026)
+n &lt;- 80
+
+z1 &lt;- rnorm(n)
+z2 &lt;- rnorm(n)
+
+X &lt;- cbind(
+  x1 = z1 + rnorm(n, sd = 0.2),
+  x2 = z1 + rnorm(n, sd = 0.2),
+  x3 = z1 + rnorm(n, sd = 0.2),
+  x4 = z2 + rnorm(n, sd = 0.2),
+  x5 = z2 + rnorm(n, sd = 0.2),
+  x6 = rnorm(n),
+  x7 = rnorm(n)
+)
+y &lt;- 2 * z1 + 1.5 * z2 + rnorm(n)
+
+# ---- search settings ----
+p_max         &lt;- 4                 # maximum model size (must be &lt;= ncol(X))
+q             &lt;- 0.5               # screening / quantile probability
+m             &lt;- 50                # candidate cap (NULL = no cap)
+seed          &lt;- 206               # used when the cap forces sampling
+quantile_type &lt;- 1                 # matches your function&#39;s default
+delta         &lt;- rep(2, p_max)     # search-time tolerance, one per dimension
+
+# ---- post-search filter setting ----
+global_delta  &lt;- 2                 # final Delta-AIC tolerance (a separate choice)
+
+# ---- run ----
+fit &lt;- spider_rashomon(
+  y = y, X = X,
+  p_max = p_max, q = q, m = m,
+  seed = seed, delta = delta,
+  quantile_type = quantile_type
+)
+
+rs &lt;- rashomon_set(fit, delta = global_delta)
+
+fit
+rs</code></pre>
+<p>The purpose of this was to ensure the <code>spider_rashomon</code>
+and <code>rashomon_set</code> functions worked as intended without
+generating errors. The code ran successfully and produced the expected
+output.</p>
 </div>
 </div>
 

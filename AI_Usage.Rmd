@@ -11,13 +11,14 @@ knitr::opts_chunk$set(echo = TRUE)
 
 # AI Chat Links 
 
-The authors would like to acknowledge the use of Copilot, a language model developed by [Generative AI Tool Provider], in the preparation of this assignment. The [Generative AI Tool Name] was used in the following way(s) in this assignment [e.g., brainstorming, grammatical correction, citation, which portion of the assignment].”
+*M. Benton:* [Gemini](https://share.gemini.google/tVeSzPtyQgDb) and [Copilot](https://copilot.cloud.microsoft/chat/share/eyJzaGFyZUlkIjoiYTAyYzM2NjItMWE2Mi00Zjc3LTg2MjYtYzVlNjk2NTRmZWJkIiwiY29udmVyc2F0aW9uSWQiOiI5ZTMwOTliNy02MGFmLTQwOGUtOTQ0Yy00MTA0OWJhMWFmMjIifQ%3D%3D)
 
-M. Benton: [Gemini](https://share.gemini.google/G3j04TlZPYJu)
+I acknowledge my use of AI tools, Google Gemini and Microsoft Copilot, in the preparation of this assignment. While writing `spider()`, sections of the pseudocode provided by the assignment were input into AI to generate the code structure and loop shells as a template that I completed myself. AI tools were also used for error messages/debugging, checking to ensure all assignment requirements were met and not forgotten, and explaining some of why the algorithm needed to be set up as it was. The AI generated outputs were reviewed, edited, and checked by me and all written discussion and interpretations are my own work. 
 
-K. Lopez:
+*K. Lopez:*
 
-B. Smith: [Claude] (https://claude.ai/share/b8b3b52c-7113-476b-9149-415660e487dc)
+*B. Smith:* [Claude](https://claude.ai/share/b8b3b52c-7113-476b-9149-415660e487dc)
+
 I acknowledge my use of the Claude AI tool in the preparation of this assignment. Claude was used in the following ways for this assignment: generation of shell code, brainstorming ideas for the Rashomon Variant code, and creation of practice data.
 
 # Examples of AI suggestion testing
@@ -84,7 +85,7 @@ if (!identical(result3, result4)) {
 ```
 The purpose of this test was to double check that different seeds do not impact the default portions of the SPIDER algorithm when no random sampling occurs. Since in both `result3` and `result4` `m = NULL`, no random sampling is occurring, therefore we want this test to pass because both testing objects should produce the same models even with different seeds. However, this provided code `!identical(result3, result4)` was showing us the `stop()` message. This is because that line is checking that every single part of those testing objects are identical, which will not be the case because the seeds are different. This was fixed by checking for specific results (group, criteria, and selected_group) within the function. 
 
-# Bug Identification 
+## Example 5 - Bug Identification 
 *Benton* -  I have been having Copilot sometimes create the shell for a section so that I can make sure that I get all of the main parts while still writing my own code. To test #12 in Section 5 it provided me the following shell: 
 
 ``` {r, eval = FALSE}
@@ -119,9 +120,9 @@ for(d in seq_along(tied_result$criteria)) {
 
 To create `tied_results`, I just copied another set of test parameters from earlier in this section `tied_result <- spider(y = y, X = X, p_max = 1, q = 0.5, seed = 123, m = NULL)`. Before I could even start the rest of the shell, trying to run `tied_results` resulted in an error that identified a major indexing bug in the SPIDER algorithm. See the vignette for the full bug report. 
 
-# Verifying the Rashomon Variant Code works and Bug Identification
+## Example 6 -  Verifying the Rashomon Variant Code works and Bug Identification
 *Smith* - For the majority of the Rashomon Variant code, it required me to have an understanding of the base algorithm and I was able to use it as a skeleton for the variant code. To complete this code, however, I used Claude to create shell codes to ensure the major sections of the code were correct. To verify that the entirety of the Rashomon Spider Variant function and code worked, I used Claude to create simulated data that I could use to test the functions. The code is as follows:
-```{r}
+```{r, eval = FALSE}
 # ---- data ----
 set.seed(2026)
 n <- 80
