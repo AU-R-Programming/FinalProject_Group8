@@ -7,10 +7,14 @@ export(extract_models)
 export(rashomon_set)
 export(spider)
 export(spider_rashomon)
-importFrom(graphics,legend)
-importFrom(graphics,lines)
-importFrom(graphics,plot)
-importFrom(graphics,points)
-importFrom(stats,AIC)
-importFrom(stats,lm)
-importFrom(stats,quantile)
+importFrom(graphics,
+  legend,
+  lines,
+  plot,
+  points
+)
+importFrom(stats,
+  AIC,
+  lm,
+  quantile
+)

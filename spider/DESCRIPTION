@@ -23,7 +23,6 @@ Description: More about what it does (maybe more than one line).
     Continuation lines should be indented.
 License: MIT + file LICENSE
 Encoding: UTF-8
-RoxygenNote: 7.3.3
 Suggests:
     knitr,
     rmarkdown,
@@ -33,3 +32,4 @@ Suggests:
     ISLR2,
     patchwork
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.1
