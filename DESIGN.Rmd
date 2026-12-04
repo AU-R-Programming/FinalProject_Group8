@@ -468,9 +468,9 @@ children <- list()
       }
 ```
 
-## Part 3
+### Part 3
 
-This chunk is also the same as the original algorithm, and still serves the same purpose and function.
+This chunk is also the same as the original algorithm, and still serves the same purpose and function. The code below checks if any child rows were created and if not, the loop is stopped. If child rows have been created, the code binds the rows and double-checks that they're all unique. If the number of child rows is greater than `m`, the code gives a warning and reduces rows via random sampling. After this screening, the rows are combined into the `children` matrix.  
 
 ```{r, eval=FALSE}
 
@@ -497,7 +497,7 @@ This chunk is also the same as the original algorithm, and still serves the same
 
 ### Part 4
 
-This chunk also has not changed from the original function, and still serves the same purpose and function.
+This chunk also has not changed from the original function, and still serves the same purpose and function. The `group[[d]]` and `criteria[[d]]` variables store the child models and their evaluation criteria. The for loop fits each child model and calculates the evaluation criteria, storing it into `criteria[[d]]`.
 
 ```{r, eval=FALSE}
 
@@ -516,6 +516,7 @@ This chunk also has not changed from the original function, and still serves the
 
 ### Part 5
 
+In this part of the code, we make sure the criteria scores are finite and the code stops if there are no finite scores present. This code also incorporates the tolerance cutoff (`tol_cutoff`) for the dimensions of `d`, incorporating the criterion tolerance function ,*C(S)−Cmin,d≤Δd.*, with the quantile retention function. There is also a check in the code to ensure the retained models are accounted for; if no models are retained based on the criterion tolerance, the function is stopped and the coder is given the reason of `"No models were retained"`. The `completed_depth` variable reports the largest number of dimensions completed by the algorithm, as it did in the original Spider function.  
 ```{r, eval=FALSE}
 
   finite_scores <- criteria[[d]][is.finite(criteria[[d]])] #[@r_is_finite]
@@ -541,7 +542,7 @@ This chunk also has not changed from the original function, and still serves the
 
 ### Part 6
 
-This 
+This code differs from the original Spider algorithm, as we are setting up the tolerance cutoff variable (`tol_cutoff`) to be returned to the user. The `threshold` and `tol_cutoff` variables edited to only include the number of dimensions completed by the algorithm. The `settings` list is updated to include the `delta`, the `meta` is updated to include the `completed_depth`, and `results` list is updated to include the `selected_group`, `thresholds`, and `tol_cutoff` arguments, which are unique to the Rashomon variant. The class of the `results` object is set to `"spider"` and `"spider_rashomon"`, both of which are S3 dispatch methods, so specialized functions, such as `summary.spider` can be used to receive results. The `results` object is then returned to the user to complete the building of the multidimensional models.
 
 ```{r, eval=FALSE}
  thresholds <- threshold[seq_len(completed_depth)]
@@ -580,7 +581,9 @@ This
 }
 ```
 
-### Part 7 - Building a Rashomon Set and Filter
+## Building a Rashomon Set and Filter
+
+In building the Rashomon filter, we are filtering the models based on their AIC values. This function requires an `object` with the class `spider` and a finite, non-negative `delta` value. The `rashomon_set` function begins by checking to ensure all prerequisites have been met.The `depth` and `pieces` functions create dataframes based on the 
 
 
 ```{r, eval=FALSE}
