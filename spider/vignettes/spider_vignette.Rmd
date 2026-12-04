@@ -21,7 +21,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-# Bug Reporting 
+# Bug Reporting (Section 5)
 
 While trying to test if the criterion values were following the retention rule in section 5, a bug in the SPIDER function was discovered while trying to create a testing object. The following error message occurred after attempting to create my testing object:
   
