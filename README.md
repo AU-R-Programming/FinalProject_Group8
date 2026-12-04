@@ -23,7 +23,7 @@ library(spider)
 X <- as.matrix(mtcars[, setdiff(names(mtcars), "mpg")])
 y <- mtcars$mpg
 
-fit <- spider(X = X, y = y, p_max = 3)
+fit <- spider(X = X, y = y, p_max = 3, q = 0.5)
 fit
 summary(fit)
 ```

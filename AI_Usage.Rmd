@@ -11,7 +11,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 # AI Chat Links 
 
-**M. Benton:** [Gemini](https://share.gemini.google/tVeSzPtyQgDb) and [Copilot](https://copilot.cloud.microsoft/chat/share/eyJzaGFyZUlkIjoiYTAyYzM2NjItMWE2Mi00Zjc3LTg2MjYtYzVlNjk2NTRmZWJkIiwiY29udmVyc2F0aW9uSWQiOiI5ZTMwOTliNy02MGFmLTQwOGUtOTQ0Yy00MTA0OWJhMWFmMjIifQ%3D%3D)
+**M. Benton:** [Gemini](https://share.gemini.google/enXxDb1wq6I3) and [Copilot](https://copilot.cloud.microsoft/chat/share/eyJzaGFyZUlkIjoiOTU2N2FmNmUtYWJiOS00ZjFjLThlMWQtY2IxMjBlYzY5NWE2IiwiY29udmVyc2F0aW9uSWQiOiI5ZTMwOTliNy02MGFmLTQwOGUtOTQ0Yy00MTA0OWJhMWFmMjIifQ%3D%3D)
 
 I acknowledge my use of AI tools, Google Gemini and Microsoft Copilot, in the preparation of this assignment. While writing `spider()`, sections of the pseudocode provided by the assignment were input into AI to generate the code structure and loop shells as a template that I completed myself. AI tools were also used for error messages/debugging, checking to ensure all assignment requirements were met and not forgotten, and explaining some of why the algorithm needed to be set up as it was. The AI generated outputs were reviewed, edited, and checked by me and all written discussion and interpretations are my own work. 
 
