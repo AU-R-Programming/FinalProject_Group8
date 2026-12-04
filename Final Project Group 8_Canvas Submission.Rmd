@@ -24,7 +24,7 @@ You can install the development version of `spider` from GitHub with:
 
 ```{r, eval=FALSE}
 # install.packages("remotes")
-remotes::install_github("AU-R-Programming/FinalProject_Group8")
+remotes::install_github("AU-R-Programming/FinalProject_Group8/spider")
 ```
 
 
@@ -593,7 +593,7 @@ rashomon_alg <- spider_rashomon(y = y, X = X, p_max = p_max, q = q, m = m, seed 
 
 ```
 
-```{r, echo = TRUE}
+```{r, echo = FALSE}
 library(knitr)
 
 # fits and settings (from your variables block)
