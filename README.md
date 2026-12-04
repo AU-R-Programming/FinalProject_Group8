@@ -12,7 +12,7 @@ You can install the development version of `spider` from GitHub with:
 
 ```r
 # install.packages("remotes")
-remotes::install_github("AU-R-Programming/FinalProject_Group8")
+remotes::install_github("AU-R-Programming/FinalProject_Group8", subdir = "spider")
 ```
 
 ## Example Usage 

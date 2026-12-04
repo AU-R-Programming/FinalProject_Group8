@@ -19,8 +19,7 @@ Authors@R: c(
     role = c("cre")
     )
   )
-Description: More about what it does (maybe more than one line).
-    Continuation lines should be indented.
+Description: Performs spider algorthim which evaluates predictors dimension by dimension retaining best models to create as many high ranking candidate models as the user decides.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Suggests:
