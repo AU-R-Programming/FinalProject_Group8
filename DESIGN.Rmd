@@ -227,6 +227,87 @@ The last thing in this block is to make sure store the largest number of dimensi
 }
 ```
 
+# Rashomon Variant to Spider Algorithm
+
+The Rashomon Variant code has a few slight differences when compared to the original Spider algorithm. The purpose of the Rashomon variant is to retain more models by using a global AIC filter instead of a dimension-specific tolerance by supplementing quantile retention with a set criterion tolerance. 
+
+## Altered Function Interface and Validating Inputs for Rashomon Variant
+
+Because the Rashomon variant requires different inputs than the original Spider algorithm, those are included in the function interface that was altered to account for such changes. The `delta` argument was added to the function as a vector of non-negative values to set the threshold for model retention. This change is also factored into input validation, so that when a negative delta value, or one that is greater than the length of `p_max` is provided, the function will automatically stop and return an error message. In the same way as the original Spider algorithm, this code checks for errors within the provided inputs.
+```{r, eval = FALSE}
+spider_rashomon <- function(
+    y,
+    X,
+    p_max,
+    q,
+    m = NULL,
+    family = "gaussian",
+    eval_func = AIC,
+    seed = 123,
+    delta = rep(2,p_max),
+    quantile_type = 1
+){
+
+# Validation of input begins here  
+  if(!is.numeric(y)){
+    stop("y is not numeric")
+  }
+  if(!is.matrix(X)){
+    stop("X is not a matrix")
+  }
+  if (length(y) != nrow(X)) {
+    stop("length(y) must equal nrow(X)")
+  }
+  if (!is.numeric(p_max) || length(p_max) != 1) {
+    stop("p_max must be a single numeric value")
+  }
+  if (p_max < 1) {
+    stop("p_max must be at least 1")
+  }
+  if(p_max > ncol(X)){
+    stop("p_max is larger than the amount of predictors")
+  }
+  if(q <= 0 || q >= 1){
+    stop("q does not fall between 0 and 1")
+  }
+  if (!is.null(m) && m < 0){
+    stop("m is a negative number")
+  }
+  if (family != "gaussian"){
+    stop("family must be gaussian")
+  }
+  if (length(delta) != p_max){
+    stop("delta must be a vector with length equal to p_max")
+  }
+  if (any(delta < 0)){
+    stop("delta must be a vector of non-negative values")
+  }
+}
+```
+
+## Preallocating the Data Structures
+As is in the original algorithm, preallocation allows us to maintain an organized data structure. In this case, we preallocated `group`, `criteria`, and `selected_group` as lists with a length equal to `p_max`. We also preallocated `threshold` and `tol_cutoff` variables as numeric vectors with a length equal to `p_max`. The `selected_group`,`threshold` and `tol_cutoff` variables are unique to the Rashomon algorithm variant, and store the models that survive the *quantile and tolerance checks*, the *threshold value* for each dimension, and the *tolerance cutoff value* for each dimension, respectively.
+
+To begin dimension 1 of the variance, we define `p` as the number of columns in `x`, then create a matrix of the predictor indices in `group[[1]]` and a numeric vector of the evaluation criteria in `criteria[[1]]`.
+
+```{r, eval = FALSE}
+ # preallocating group, criteria, and selected_group [@so_preallocate_list]
+
+  group <- vector("list", length = p_max)
+  criteria <- vector("list", length = p_max)
+  selected_group <- vector("list", length = p_max)
+  threshold <- numeric(length = p_max)
+  tol_cutoff <- numeric(length = p_max)
+
+  #preallocating messages for the returned results
+  stopping_reason <- "reached_p_max"
+  completed_depth <- 1
+  warnings <- character(0)
+  
+  # Dimension 1
+  p <- ncol(X)
+  group[[1]] <- matrix(1:p, ncol = 1)
+  criteria[[1]] <- numeric(p)
 
 ## Required return components
 
@@ -317,4 +398,112 @@ The algorithm has the following stopping conditions:
 - If the algorithm is able to loop all the way through, the user will be told "reached p_max". 
 
 
+```
+
+## Singleton Models for Rashomon Variant
+
+The singleton models for the Rashomon variant are similar to the original algorithm, with a few differences. Of course, the for loop is still testing every predictor, calculating and saving the evaluation criteria, and creating the `selected_group` and `id_screening` variables. However, the `finite_scores_1` variable allows us to ensure we're only using finite variables across dimensions 1 and 2. The t
+```{r, eval=FALSE}
+
+for (j in 1:p) {
+
+    model <- lm(y ~ X[, j])
+    criteria[[1]][j] <- eval_func(model)
+    finite_scores_1 <- criteria[[1]][is.finite(criteria[[1]])] # ensures use of finite variables in dimension 1 to match dimension 2
+
+  }
+
+  threshold[1] <- quantile(criteria[[1]],probs = q,type = quantile_type) #quantile type 7 is the default, our function sets the default to 1
+  id_screening <- group[[1]][which(criteria[[1]] <= threshold[1]), 1]
+
+  delta_1 <- delta[1]
+  cmin_1 <- min(criteria[[1]], na.rm = TRUE)
+
+  tol_cutoff[1] <- (cmin_1 + delta_1) # Establishes the tolerance cutoff for the first dimension (Removed <= bc it returns a logical (TRUE/FALSE) instead of the numeric cutoff  )
+  selected_group[[1]] <- which(criteria[[1]] <= tol_cutoff)
+```
+
+## Multi-dimensional Models for Rashomon Variant
+```{r, eval=FALSE}
+# Dimensions 2 - p_max
+
+  if(p_max >=2){
+    for(d in 2:p_max){
+
+      parents <- group[[d - 1]][selected_group[[d - 1]], ,drop=FALSE]
+      if (nrow(parents) == 0) {
+
+        stopping_reason <- "no retained parents"
+        break
+
+      }
+      children <- list()
+
+      for(i in 1:nrow(parents)){
+
+        parent <- parents[i, ]
+        addable <- setdiff(id_screening,parent) #[@gfg_vector_difference]
+
+        for(j in addable){
+
+          child <- c(parent, j)
+          child <- child[order(child)]
+          children[[length(children) + 1]] <- child
+        }
+
+      }
+
+      if (length(children) == 0) {
+        stopping_reason <- "No child rows exist"
+        break
+      }
+
+      children <- do.call(rbind, children) #[@gfg_list_to_matrix]
+      children <- unique(children) #[@datanovia_remove_duplicates_r]
+
+
+
+      if (!is.null(m) && nrow(children) > m){
+        warnings <- c(
+          warnings,
+          "Number of candidate models exceeded m and was randomly reduced."
+        )
+        set.seed(seed)
+        sampled_rows <- sample(1:nrow(children), size = m, replace = FALSE)
+        children <- children[sampled_rows, , drop = FALSE]
+      }
+
+      group[[d]] <- children
+
+      criteria[[d]] <- numeric(nrow(group[[d]]))
+
+      for (r in seq_len(nrow(group[[d]]))) {
+
+        predictors <- group[[d]][r, ]
+        model <- lm(y ~ X[, predictors])
+        criteria[[d]][r] <- eval_func(model)
+      }
+
+      finite_scores <- criteria[[d]][is.finite(criteria[[d]])] #[@r_is_finite]
+
+      if (length(finite_scores) == 0) {
+        stopping_reason <- "No finite scores."
+        break
+      }
+
+      threshold[d] <- quantile(finite_scores,probs = q,type = quantile_type)
+      tol_cutoff[d] <- min(finite_scores) + delta[d] # Includes the tolerance cutoff for d and uses minimum values instead of finite for function.
+      selected_group[[d]] <- which(criteria[[d]] <= tol_cutoff[d])
+
+      if (length(selected_group[[d]]) == 0) {
+        stopping_reason <- "No models were retained."
+        break
+      }
+      completed_depth <- d
+    }
+  }
+```
+
+
+##
 # References
