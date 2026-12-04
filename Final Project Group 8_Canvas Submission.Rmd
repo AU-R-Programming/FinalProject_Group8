@@ -46,8 +46,8 @@ summary(fit)
 # Simulation Study
 
 **From `spider_vignette`:**
-The code to create a reproducible gaussian is as follows:
-```{r}
+The code to create a reproducible Gaussian is as follows:
+```{r, Gaussian block simulation}
 library(ggplot2)
 # 1. Reproducible Gaussian block simulation
 set.seed(42)
@@ -80,7 +80,9 @@ colnames(X) <- c(
 y <- 3.0 * z1 - 2.0 * z2 + 2.5 * z3 + rnorm(n_samples, sd = sigma_y)
 df <- as.data.frame(X)
 df$Y <- y
+```
 
+``` {r heatmap, echo = FALSE} 
 # 2. Correlation matrix heatmap
 corr_mat   <- cor(df)
 var_levels <- colnames(df)
@@ -175,10 +177,11 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
 
 print(fit_df, row.names = FALSE)
 ```
+
 The data-generating mechanism creates a gaussian factor model based on predictors which are noisy realizations of latent signals. The outcome depends on these latent signals, not individual observed features. The latent signal layer includes 300 observations with three uncorrelated latent variables: $$ Z_1, Z_2, Z_3$$. There are three correlated predictor blocks that each contain 4 predictors generated about one latent factor and having independent measurement noise and one none-interchangable pure noise group in each block. There are 15 total predictors. Finally, the response mechanism uses latent linear mapping to generate a response from the latent signals and the irreducible outcome noise. 
 
 The blocks can be summarized as follows:
-```{r three-blocks-summary}
+```{r three-blocks-summary, echo = FALSE}
 three_blocks_tbl <- data.frame(
   Block = c("Block 1", "Block 2", "Block 3"),
   Latent_Factor = c("z1", "z2", "z3"),
@@ -216,7 +219,7 @@ knitr::kable(
 **From `spider_vignette`**
 
 ## Section 7
-```{r, warning=FALSE}
+```{r, warning=FALSE, echo = FALSE}
 library(ISLR2)
 library(dplyr)
 library(ggplot2)
@@ -436,7 +439,7 @@ p_rmse <- ggplot(eval_df, aes(x = reorder(Model_ID, Test_RMSE), y = Test_RMSE, f
 print(p_rmse)
 ```
 
-```{r}
+```{r, echo=FALSE}
 library(dplyr)
 library(ggplot2)
 library(scales)
@@ -539,6 +542,7 @@ p_test_rmse <- ggplot(comp_df, aes(x = Bar_Order, y = Test_RMSE, fill = Tier)) +
 
 print(p_test_rmse)
 ```
+
 These results state that there are several linear models that have similar AIC scores the predict Outstate tuition almost equally well. They also state which predictors stay in every model, called core predictors, and which swap between models. AIC alone, however does not serve as the sole predictor for model goodness, as model with small AIC differences can swap positions on test RMSE. A predictor in every model only shows a statically link, it is not enough to claim causality, similarly, leaving out a correlated predictor does not inherently mean it has no real-world impact. 
 
 # Variant comparison
@@ -577,6 +581,7 @@ delta         <- rep(2, p_max)     # search-time tolerance, one per dimension
 global_delta  <- 2                 # final Delta-AIC tolerance (a separate choice)
 
 ```
+
 
 # Bug Reporting 
 
@@ -619,7 +624,7 @@ While creating the `rashomon_set` function, the following error occurred when cr
   arguments imply differing number of rows: 1, 0"
 
 ```
-This error occurreed because the algorithm was trying to create a dataframe with 0 rows, and I did not have a check in place to see if there were no retained models. This was fixed by adding a check that would make an empty dataframe if there were no retained models. After implementing the following code, the package could be created and the code ran even when there were no retained models:
+This error occurred because the algorithm was trying to create a dataframe with 0 rows, and I did not have a check in place to see if there were no retained models. This was fixed by adding a check that would make an empty dataframe if there were no retained models. After implementing the following code, the package could be created and the code ran even when there were no retained models:
   
 ```text
 if (is.null(combined) || nrow(combined) == 0) {
