@@ -2,7 +2,11 @@
 title: "DESIGN"
 author: "Bria Smith, Kenneth Lopez, Mackenzie Benton"
 date: "`r Sys.Date()`"
-output: html_document
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
 bibliography: references.bib
 ---
 
@@ -10,7 +14,7 @@ bibliography: references.bib
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-# Algorithm Overview
+# SPIDER() Algorithm Overview
 
 ## Function Interface
 
@@ -295,17 +299,40 @@ knitr::kable(
 
 ```
 
-## Invariant 
+# Invariants 
 
-Invariant rules that the variables must follow: 
+Invariant rules provided by Section 5 of the assignment (#1 - #13) were tested in `invariant_testing.R`.
 
-- Predictors must remain sorted to avoid duplicate models (`order()`) and when duplicates are found they must be removed (`unique()`)
-- Child models cannot contain take predictors from `id_screening` that are already held in `parent` (`setdiff()`) to avoid duplicates
-- Only finite criterion values can be used in the algorithm (`is.finite`)
-- Matrix dimensions must be preserved in `parents` even when `group[[d - 1]]` has one row survive (`drop=FALSE`)
+**Data Structure Checks**   
+Matrix dimensions must be preserved in `parents` even when `group[[d - 1]]` has one row survive (`drop=FALSE`): 
 
+- group[[d]] has exactly d columns **(1)**
+- criteria[[d]] has one value per row of group[[d]] **(2)**
+- selected_group[[d]] contains valid row indices **(5)**
+- the function handles a single candidate row without dropping matrix dimensions **(10)**
 
-## Stopping conditions 
+**Ordering**   
+Predictors must remain sorted to avoid duplicate models (`order()`), duplicates must be removed when found (`unique()`), and child models cannot take predictors from `id_screening` that are already held in `parent` (`setdiff()`) to avoid duplicates:     
+
+- every stored predictor row is strictly increasing **(3)**
+- no duplicate model rows occur within a dimension **(4)**
+- selected scores satisfy the recorded threshold **(6)**
+- every dimension-(d) model has a retained dimension-(d-1) parent **(7)**
+- tied criterion values follow the documented retention rule **(12)**
+
+**Reproducibility**   
+Identical should produce identical results (`identical()`) and different seeds should only affect random sampling (`!identical()`):    
+
+- identical seeds reproduce the same evaluated subsets **(8)**
+- different seeds affect only steps at which random sampling is required **(9)**
+
+**Edge Cases**  
+Only finite criterion values can be used in the algorithm (`is.finite`) and all arguments must follow their set rules (`stop()`):  
+
+- invalid p_max, q, m, or incompatible X and y produce informative errors **(11)**
+- a failed or nonfinite candidate fit follows a documented policy without corrupting alignment **(13)**
+
+# Stopping conditions 
 
 The algorithm has the following stopping conditions: 
 
