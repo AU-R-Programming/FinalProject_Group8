@@ -18,6 +18,7 @@ M. Benton: [Gemini](https://share.gemini.google/G3j04TlZPYJu)
 K. Lopez:
 
 B. Smith: [Claude] (https://claude.ai/share/b8b3b52c-7113-476b-9149-415660e487dc)
+I acknowledge my use of the Claude AI tool in the preparation of this assignment. Claude was used in the following ways for this assignment: generation of shell code, brainstorming ideas for the Rashomon Variant code, and creation of practice data.
 
 # Examples of AI suggestion testing
 
