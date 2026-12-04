@@ -8,6 +8,8 @@ user provides.
 
 ## Installation 
 
+Repository link can be found here: [Repo Link](https://github.com/AU-R-Programming/FinalProject_Group8.git)  
+
 You can install the development version of `spider` from GitHub with:
 
 ```r
